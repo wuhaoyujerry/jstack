@@ -30,9 +30,7 @@ Interview the user relentlessly until every decision is settled, then write the 
 
 6. A decision that replaces an ADR in `docs/adr/` names that ADR under `## Decisions`. Mark a decision `ADR` under `## Decisions` only when all three hold: it is hard to reverse, it would surprise a later reader, and it came from a real trade-off. Write its alternatives and the reason under `## Open facts`. The recipe moves it to `docs/adr/`.
 
-7. **Close the interview.** When no decision on the tree is open and no research is pending, ask the **closing question** in a round of its own: "What haven't I asked that I should have?" Offer the answers "Nothing is missing" and "Something is missing". This round has no recommended answer: only the user knows what the interview missed. Write the answer under `## Decisions` as the **closing line**: `- Closing question. <the answer in one sentence>. (<date>)`. Add each decision that the answer opens to the tree and ask it in its round. An interview has one closing question, before the brief gets its sections: a brief that holds a closing line or a `## Goal` is past it.
-
-   The interview is done when the brief is past its closing question, no decision on the tree is open and no research is pending.
+7. The interview is done when no decision on the tree is open and no research is pending.
 
 8. From this skill's real directory, read `../technical-writing/SKILL.md` and `../unslop/SKILL.md`, then complete `<dish>/brief.md` to both standards:
 

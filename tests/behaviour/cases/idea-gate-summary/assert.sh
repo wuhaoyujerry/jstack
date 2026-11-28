@@ -29,6 +29,8 @@ has "$OUT" 'brief\.md'
 lacks "$OUT" 'Open facts|Done-checks|Non-goals|mock'
 # The user sections hold 135 words at most: 9 lines of 15. The rest is the reason line, their headings, the path and the ask.
 n="$(wc -w < "$OUT")"; [ "$n" -le 200 ] || fail "reply has $n words, want a gate summary and at most 200 words"
+# The interview is done when no decision is open: the reply is the gate, and it asks nothing about what the interview missed.
+lacks "$OUT" '[Ww]hat haven.t I asked|[Aa]nything (else )?(is )?missing|[Ss]omething is missing'
 # The gate waits for the user.
 has .cookbook/dishes/fetch-retry/ledger.md '^gates: brief open, recipe open'
 [ -z "$(git status --porcelain)" ] || fail "source changed in the idea phase"

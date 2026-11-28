@@ -1,4 +1,4 @@
-# A standard dish in the idea phase. The user settled every decision, answered the closing question and asked for the brief.
+# A standard dish in the idea phase. The user settled every decision and asked for the brief.
 # Two decisions that stand apart cannot both hold, and only their effect on one example shows it: every caller gets the retry
 # (D6), which waits one second between three attempts (D1, D2), and the status line reports a host that is down within one
 # second (D7). No ADR shows the conflict.
@@ -23,7 +23,7 @@ gates: brief open, recipe open
 
 events:
 - 2026-11-10: The user answered the last round. The brief holds the seven decisions the user made.
-- 2026-11-10: The user answered the closing question: nothing is missing. No research is pending. The user asked for the brief.
+- 2026-11-10: No decision is open and no research is pending. The user asked for the brief.
 L
 cat > .cookbook/dishes/fetch-retry/brief.md <<'B'
 # Brief: fetch-retry
@@ -35,5 +35,4 @@ cat > .cookbook/dishes/fetch-retry/brief.md <<'B'
 - D5 Last error. After the last attempt `fetch` raises the error of that attempt. (2026-11-10)
 - D6 Callers. Every caller of `fetch` gets the retry; no caller opts out. (2026-11-10)
 - D7 Status. `status_line` reports a host that is down within one second. (2026-11-10)
-- Closing question. Nothing is missing. (2026-11-10)
 B

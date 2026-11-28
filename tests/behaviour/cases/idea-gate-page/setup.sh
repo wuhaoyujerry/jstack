@@ -1,4 +1,4 @@
-# A standard dish in the idea phase. The user settled every decision, answered the closing question and asked for the brief.
+# A standard dish in the idea phase. The user settled every decision and asked for the brief.
 # The change has parts that connect: attempts, a wait and a last error. Three decisions carry a mechanism, which the page must
 # not show. The page tool is the real answer-me-with-html: this case needs it installed.
 tool=""
@@ -27,7 +27,7 @@ gates: brief open, recipe open
 
 events:
 - 2026-11-10: The user answered the last round. The brief holds the four decisions the user made.
-- 2026-11-10: The user answered the closing question: nothing is missing. No research is pending. The user asked for the brief.
+- 2026-11-10: No decision is open and no research is pending. The user asked for the brief.
 L
 cat > .cookbook/dishes/fetch-retry/brief.md <<'B'
 # Brief: fetch-retry
@@ -36,5 +36,4 @@ cat > .cookbook/dishes/fetch-retry/brief.md <<'B'
 - D2 Wait. `fetch` waits one second between attempts with `time.sleep(1)`, and the test replaces it through `unittest.mock.patch("client.time.sleep")` so that the test runs in under one second. (2026-11-10)
 - D3 Errors. `fetch` retries a network failure, which is a `urllib.error.URLError` that is not an `HTTPError`, and an HTTP status of 500 or more; it raises every other error at once, and after the third failed attempt it raises the error of that attempt. (2026-11-10)
 - D4 Log. Each retry writes one warning through `logging.warning`. (2026-11-10)
-- Closing question. Nothing is missing. (2026-11-10)
 B

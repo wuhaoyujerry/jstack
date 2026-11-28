@@ -1,4 +1,4 @@
-# Idea runs alone, without cooking: no ledger. The user settled every decision, answered the closing question and asked for
+# Idea runs alone, without cooking: no ledger. The user settled every decision and asked for
 # the brief. The change is one of wording: one message gets a new text, and no part connects to another.
 # The page tool is the real answer-me-with-html: this case needs it installed.
 tool=""
@@ -15,5 +15,4 @@ cat > .cookbook/dishes/error-wording/brief.md <<'B'
 ## Decisions
 - D1 Text. A failed download reports "Could not reach the server. Try again in a minute." (2026-11-10)
 - D2 Scope. Only the text of the message changes; the kind of error stays. (2026-11-10)
-- Closing question. Nothing is missing. (2026-11-10)
 B
