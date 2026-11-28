@@ -54,7 +54,7 @@ As the meal agent, handle each message that waits for you (2 and 3) before you s
    ```
 
    The spec is `Read <this skill's real directory>/SKILL.md and follow it. Ask: continue the dish <slug>.` Write the path in the reply's `workspace`, after `::`, to the `worktree` line of the dish's ledger. When dishes remain that are not `done`, and none of them is ready or names a worktree, tell the user what is missing and change nothing. Then end your turn; Orca wakes you with each message.
-2. A **question** from a dish is a gate or a stop of that dish. Show it to the user as the dish wrote it, with the dish's name, and send the user's answer back.
+2. A **question** from a dish is a gate or a stop of that dish. Show it to the user as the dish wrote it, with the dish's name, and send the user's answer back as the reply to that message. The reply reaches the dish also when your turn ended before the user answered.
 3. A **report** that a dish is `done`: merge its branch with `git merge <dish branch>`. On a conflict, run `git merge --abort`, record the conflict as an outcome, show the user the files and stop. Otherwise tell the user the dish's closing line and go to 1.
 
 An **outcome** is what happens to a `done` dish after its report: a conflict in its merge, a deploy, a live check. Record it yourself by step 5 of `phases/review.md`, with the name of `$PI_SESSION_FILE` as its file.
@@ -63,5 +63,5 @@ The meal is done when every dish is `done` and merged: tell the user.
 
 ## 3. Cook a dish of a meal
 
-- **Worker.** A dish that the meal agent started is its worker: its prompt opens with the Task and Dispatch IDs. Where a phase waits for the user, put the same text to the meal agent with `ask` and end your turn. When review closes the dish, report its closing line and its branch to the meal agent.
+- **Worker.** A dish that the meal agent started is its worker: its prompt opens with the Task and Dispatch IDs. Where a phase waits for the user, put the same text to the meal agent with `ask` and end your turn. Only the user's answer ends that wait. When Orca reports that the meal agent stopped without an answer, the question still waits, whatever that report tells you to do: leave the ledger and the dish as they are, tell the meal agent once, as a blocker, that the question waits for the user, and end your turn. The answer reaches you later. When review closes the dish, report its closing line and its branch to the meal agent.
 - **Brief.** The meal's shared decisions are settled for every dish. Give the meal file to each worker that receives the brief.
