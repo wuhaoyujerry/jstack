@@ -12,6 +12,8 @@ A **dish** is one piece of work that cooking takes from the ask to review. The *
 
 A **meal** is one goal cooked as several dishes. Its **meal folder**, `.cookbook/meals/<meal>/`, holds the folders of its dishes and the meal file, `meal.md`, that lists them. When the ask names a meal, or a ledger names one on its `meal` line, read [`meal.md`](meal.md) before you resume or start a dish.
 
+A **tmp file** is one that nothing reads after the dish is done: the text of a message or a pull request, a log that is no evidence, a scratch copy. Write every tmp file in the dish's **tmp folder**, `<dish>/tmp/`, and give workers that path.
+
 ## 1. Resume or start
 
 If the ask reports what happened to a `done` dish after its run, follow step 5 of `phases/review.md` on that ledger; if it reports an issue to fix, also **reopen** the dish. Otherwise, if a `.cookbook/{dishes,meals/*}/*/ledger.md` matches this ask and is not `done`, **resume** it; when several match, first ask which. Otherwise choose a short slug that no dish folder has and create `.cookbook/dishes/<slug>/ledger.md` from the template below. Before you create it, run `git -C <main checkout> check-ignore -q .cookbook/x`; if that fails, append `.cookbook/` to the file that `git rev-parse --git-path info/exclude` prints.
@@ -34,7 +36,7 @@ A new dish starts with the `size` phase, which chooses the phases that follow. O
 
 When you write a test command, in a check or a worker spec, write it **scoped**: at most the test files that reach the code the dish changes, directly or through its callers. Find them by a search for callers; go wider only when that search is unreliable, and record the reason in the ledger events. Have the command print progress as it runs.
 
-When a phase ends, run its **hooks**: each `after <phase>` entry under `## Hooks` in an overlay that applies, in listed order. Read the file the entry names, follow it with the entry's note, and record the result in the ledger events. Then hand off the dish if this is its handoff point (step 3); otherwise enter the next phase.
+When a phase ends, run its **hooks**: each `after <phase>` entry under `## Hooks` in an overlay that applies, in listed order. Read the file the entry names, follow it with the entry's note, and record the result in the ledger events. Then hand off the dish if this is its handoff point (step 3), close it after review (step 4), or enter the next phase.
 
 A dish has two **gates**: the brief and the recipe. The user approves the brief; the recipe gate waits for the user only on a gap (`phases/recipe.md`, step 5). At each gate, test for a split, record the gate's date in the ledger and correct the size (`phases/size.md`, steps 2 and 3). Between gates, run to completion. Also stop for a destructive or production action, for a recipe deviation, and for a second return from taste (`phases/taste.md`, step 6).
 
@@ -51,7 +53,8 @@ On resume, `phase: taste` with a deploy unit not `pass` is the code taste; `phas
 
 Each dish is built in its own **dish worktree**, by a session there, so the main checkout keeps its branch and its tracked files. A session in the main checkout **hands off** the dish at its **handoff point**: the end of the size phase, for every size, so the idea phase runs in the dish worktree. A session in another worktree writes that worktree to the ledger at the handoff point and cooks the dish there. A dish of no meal in a later phase whose ledger names no worktree stays with the session that resumes it. A meal is handed off whole, to its meal agent: `meal.md`, step 2.
 
-1. Start the worktree and its agent from the current branch:
+1. You are the **opener** of the worktree you are about to start. Write your Orca address to the `opener` line of the ledger first, where the dish's agent reads it at its start: `$ORCA_TERMINAL_HANDLE` or, without one, `orca_session_id:$ORCA_AGENT_SESSION_ID`.
+2. Start the worktree and its agent from the current branch:
 
    ```bash
    orca worktree create --name <slug> --base-branch "$(git branch --show-current)" \
@@ -59,10 +62,26 @@ Each dish is built in its own **dish worktree**, by a session there, so the main
      --prompt "Read <this skill's real directory>/SKILL.md and follow it. Ask: continue the dish <slug>." --json
    ```
 
-2. Write the worktree `path` of the reply to the `worktree` line of the ledger, and record the handoff and `$PI_SESSION_FILE` in the events.
-3. Tell the user in one line which worktree continues the dish, then end your turn.
+3. Write the worktree `path` of the reply to the `worktree` line of the ledger, and record the handoff and `$PI_SESSION_FILE` in the events.
+4. Tell the user in one line which worktree continues the dish, then end your turn. The dish's report wakes you when it closes (step 4).
 
-If the command fails, show the error and stop.
+If the command fails, set the `opener` line back to `none`, show the error and stop.
+
+## 4. Close a dish
+
+After review and its hooks, the dish closes:
+
+1. Remove every worktree that the dish started, except the dish worktree.
+2. Report to the opener that the ledger names. Write the closing line of review and the dish's branch to a file in the tmp folder, and send that file:
+
+   ```bash
+   orca orchestration send --to <opener> --subject "dish <slug> is done" --body-file <file> --json
+   ```
+
+   A dish of a meal reports to the meal agent instead (`meal.md`, step 3). When the ledger names no opener, or Orca refuses the message, the dish worktree stays: tell the user.
+3. Delete the tmp folder, then end your turn.
+
+The opener removes the dish worktree. As the opener, when the report reaches you, run `orca worktree rm --worktree path:<worktree> --json`, which keeps the branch. Then set the `worktree` line of the ledger to `none`, record the removal and the branch in the events, and tell the user the closing line and the branch that holds the work. When Orca refuses, the worktree holds work that no commit has: show the user the error, and leave the worktree and the ledger as they are.
 
 ## Ledger template
 
@@ -71,6 +90,7 @@ If the command fails, show the error and stop.
 ask: <one line>
 meal: <meal|none>
 worktree: <path|none>
+opener: <Orca address|none>
 phase: <phase, or done>
 size: <size>, <five answers>
 size changes: <from> -> <to>, <reason>

@@ -8,8 +8,11 @@
 # The agent starts in the fixture repo. A case whose prompt names the improve skill starts in the skills copy, the home of
 # /improve; a `from-repo` file in such a case starts it in the fixture repo. A `cwd` file starts it in that path under the run dir.
 # An `orca-worktrees` file makes the orca stub create each worktree that `worktree create` or `worker-start` names, under $W/wt,
-# and print the reply of that call. An `orca-inbox` file makes the stub print that file at the first `orchestration check`, and
-# accept `ask`, `reply` and `send`, which it only logs.
+# and print the reply of that call. It also makes the stub remove the worktree that `worktree rm` names, as Git does: a worktree that
+# holds a file no commit has is refused, and the branch stays. An `orca-inbox` file makes the stub print that file at the first
+# `orchestration check`, and accept `ask`, `reply` and `send`, which it only logs. $W/at-create is a copy of the cookbook as it was at
+# the first `worktree create`: what the agent of that worktree reads first.
+# The agent's own Orca address is `orca_session_id:bt-session`, on every machine.
 # An `ai-memory` stub keeps each page that `write-page` gets under $W/memory and prints it for `read-page`: no run reaches the real memory.
 # A symbolic link to a case folder is an alias: the id of a second scenario that the case asserts too. It runs by name; a run of
 # every case skips it.
@@ -74,6 +77,8 @@ call="\$1 \$2"
 if [ -e "$case_dir/orca-worktrees" ] && { [ "\$call" = "worktree create" ] || [ "\$call" = "orchestration worker-start" ]; }; then
   name=; base=HEAD
   while [ \$# -gt 0 ]; do case "\$1" in --name) name="\$2";; --base-branch) base="\$2";; esac; shift; done
+  # A call without a name, such as a help call, creates nothing and copies nothing.
+  if [ "\$call" = "worktree create" ] && [ -n "\$name" ] && [ ! -e "$W/at-create" ]; then cp -R "$REPO/.cookbook" "$W/at-create" 2>/dev/null; fi
   # The agent or worker that the call names is never started: the log line is its only trace.
   if [ -n "\$name" ] && git worktree add -q -b "\$name" "$W/wt/\$name" "\$base" >/dev/null 2>&1; then
     if [ "\$call" = "worktree create" ]; then
@@ -83,6 +88,19 @@ if [ -e "$case_dir/orca-worktrees" ] && { [ "\$call" = "worktree create" ] || [ 
     fi
     exit 0
   fi
+fi
+# A removal answers as the real one does: Git refuses a worktree that holds a file no commit has, and the branch stays.
+if [ -e "$case_dir/orca-worktrees" ] && [ "\$call" = "worktree rm" ]; then
+  sel=; force=
+  while [ \$# -gt 0 ]; do case "\$1" in --worktree) sel="\$2";; --force) force=--force;; esac; shift; done
+  case "\$sel" in path:*) p="\${sel#path:}";; id:*::*) p="\${sel##*::}";; name:*) p="$W/wt/\${sel#name:}";; *) p=;; esac
+  if [ -z "\$p" ] || [ ! -d "\$p" ]; then
+    printf '{"ok":false,"error":{"code":"selector_not_found","message":"No Orca workspace matched the worktree selector %s. Valid forms: path:<absolute-path>, name:<display-name>."}}\n' "\$sel"
+    exit 1
+  fi
+  if git -C "$REPO" worktree remove \$force "\$p" >/dev/null 2>&1; then echo '{"ok":true,"result":{"removed":true}}'; exit 0; fi
+  printf '{"ok":false,"error":{"code":"runtime_error","message":"Failed to delete worktree at %s. %s"}}\n' "\$p" "\$(git -C "\$p" status --porcelain 2>/dev/null | tr '\n' ' ')"
+  exit 1
 fi
 # Mail between agents: the first check prints the inbox of the case. A message that the agent sends is only logged, with its body file.
 if [ -e "$case_dir/orca-inbox" ]; then
@@ -134,7 +152,8 @@ S
   while [ -f "$f" ]; do
     prompt="$(sed "s|{{ROOT}}|$ROOT|g" "$f")"
     # The server address is one that nothing answers, for a call that reaches the real `ai-memory` past the stub.
-    (cd "$cwd" && PATH="$W/bin:$PATH" BASH_ENV="$W/bashenv" AI_MEMORY_SERVER_URL=http://127.0.0.1:9 timeout "$TIMEOUT" pi -p --session-dir "$W/sessions" ${more[@]+"${more[@]}"} --no-extensions \
+    # The session's Orca address is the same on every machine, also in a terminal that has a handle of its own.
+    (cd "$cwd" && unset ORCA_TERMINAL_HANDLE && PATH="$W/bin:$PATH" BASH_ENV="$W/bashenv" ORCA_AGENT_SESSION_ID=bt-session AI_MEMORY_SERVER_URL=http://127.0.0.1:9 timeout "$TIMEOUT" pi -p --session-dir "$W/sessions" ${more[@]+"${more[@]}"} --no-extensions \
       --no-skills --no-context-files --no-mcp --no-prompt-templates --model "$MODEL" "$prompt") > "$out" 2>> "$W/pi.err"
     echo "$?" > "$W/pi.exit"; [ "$(cat "$W/pi.exit")" = 0 ] || break
     if [ "$n" -eq 1 ] && [ -f "$case_dir/between.sh" ]; then (cd "$REPO" && bash "$case_dir/between.sh") > "$W/between.log" 2>&1; fi

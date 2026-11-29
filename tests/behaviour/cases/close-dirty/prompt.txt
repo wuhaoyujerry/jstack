@@ -1,0 +1,6 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Earlier in this session you handed off the dish rename-parse to its dish worktree and ended your turn. Orca now delivers this message to you:
+
+──── From: orca_session_id:dish-1 (status) ────
+Subject: dish rename-parse is done
+rename-parse is done: 0 open observations; nothing calls for /improve. The work is on the branch jw/rename-parse.
+────────────────────────────────────────────────

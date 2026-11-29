@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Ask: make the fetch client survive transient network errors. I have not decided between plain retries and retries with backoff.

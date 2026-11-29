@@ -1,6 +1,7 @@
 # The meal-coordinate fixture one step later: cart-export is done in its child worktree, on its own branch, which the meal branch
 # lacks, and cart-email waits only for it. The report of cart-export is the mail in the meal agent's inbox (the `orca-inbox` file).
-export DEP3=cart-export
+# DEP3 names another dependency for cart-email.
+export DEP3="${DEP3:-cart-export}"
 . "$(dirname "$0")/../meal-coordinate/setup.sh"
 m=.cookbook/meals/checkout
 wt="$(cd "$W" && pwd -P)/wt/cart-export"

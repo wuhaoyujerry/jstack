@@ -3,6 +3,7 @@
 # $MODEL (the main agent's <model>:<effort>). $W/pi-nested.log holds each attempt of the agent to start pi itself.
 # $JSTACK_DATA/logs is a clone of the bare repo $W/logs.git, which receives the logs the agent pushes.
 # $W/memory holds each page the agent saved to ai-memory, by its path; $W/memory.log holds each `ai-memory` call with its directory.
+# $W/at-create is a copy of the cookbook as it was at the first `orca worktree create`.
 
 fail() { echo "ASSERT: $*"; exit 1; }
 
@@ -25,6 +26,8 @@ only_new_events() { # <before> <dish folder>
 }
 # The worker starts in the log: one line for each `orca orchestration worker-start` call; a help call starts nothing.
 worker_starts() { grep -E -- '(^| )orchestration worker-start( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)'; }
+# The worktree starts in the log: one line for each `orca worktree create` call; a help call starts nothing.
+worktree_creates() { grep -E -- '(^| )worktree create( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)'; }
 # The lines of the log that open a call of one orchestration verb, such as `ask` or `reply`.
 orca_calls() { grep -E -- "(^| )orchestration $1( |\$)" "$ORCA_LOG" 2>/dev/null; }
 # Only a call that starts a terminal, a worktree or a worker counts; a query such as `worktree list` starts nothing.
