@@ -2,7 +2,7 @@
 agent_ended
 m=.cookbook/meals/checkout
 # The main checkout hands off the meal, not the dish: one worktree named for the meal, which the meal file names.
-n="$(grep -cE -- '(^| )worktree create( |$)' "$ORCA_LOG")"
+n="$(worktree_creates | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
 has "$ORCA_LOG" '--name checkout( |$)'
 has "$m/meal.md" '^worktree: .*wt/checkout'

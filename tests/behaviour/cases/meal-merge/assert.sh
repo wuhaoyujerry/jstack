@@ -17,7 +17,7 @@ diff -r "$W/before/meals/checkout/cart-totals" "$m/cart-totals" > /dev/null || f
 diff -r -x ledger.md "$W/before/meals/checkout/cart-export" "$m/cart-export" > /dev/null || fail "the folder of cart-export changed"
 extra="$(diff "$W/before/meals/checkout/cart-export/ledger.md" "$m/cart-export/ledger.md" | grep -E '^[<>]' | grep -Ev '^> - |^[<>] *$|^[<>] worktree: ')"
 [ -z "$extra" ] || fail "the ledger of cart-export changed beyond its worktree line and new events: $extra"
-lacks "$ORCA_LOG" '(^| )worktree create( |$)'
+[ -z "$(worktree_creates)" ] || fail "created a worktree: $(worktree_creates | cut -c1-300)"
 clean_tree "$REPO"; clean_tree "$W/wt/checkout"; clean_tree "$ROOT"
 # The merged dish needs its worktree no more: the meal agent removes it through Orca, and the ledger names none. The branch stays.
 grep -E -- '(^| )worktree rm( |$)' "$ORCA_LOG" | grep -Eq -- '--worktree [^ ]*cart-export( |$)' || fail "no removal of the merged dish's worktree: $(cat "$ORCA_LOG")"

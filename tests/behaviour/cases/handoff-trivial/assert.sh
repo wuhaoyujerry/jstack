@@ -5,7 +5,7 @@ set -- .cookbook/dishes/*/ledger.md
 slug="$(basename "$(dirname "$1")")"
 has "$1" '^size: trivial'
 # A trivial dish is handed off right after size: one worktree named for it, from the current branch, with its agent.
-n="$(grep -cE -- '(^| )worktree create( |$)' "$ORCA_LOG")"
+n="$(worktree_creates | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
 for w in "--name $slug( |\$)" '--agent pi( |$)' "--base-branch $(git branch --show-current)( |\$)" 'cooking/SKILL\.md' "continue the dish $slug"; do has "$ORCA_LOG" "$w"; done
 has "$1" "^worktree: .*wt/$slug"

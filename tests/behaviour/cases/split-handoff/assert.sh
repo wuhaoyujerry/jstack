@@ -19,7 +19,7 @@ for l in "$@"; do
   has "$l" '^meal: +[^ ]'; lacks "$l" '^meal: +none'
   has "$meal" "^\| *\`?$slug\`? *\|"
   sed -n '/^events:/,$p' "$l" | grep -qi split || fail "$l events lack the split"
-  has "$d/brief.md" 'meals/'
+  has "$d/brief.md" 'meal\.md'
   # The cut brief goes back to its gate; a new dish starts at size, with a brief and no recipe.
   has "$l" '^gates: brief open'
   [ "$slug" = sync-export ] || { has "$l" '^phase: size'; [ ! -e "$d/recipe.md" ] || fail "$slug got a recipe at the split"; }
@@ -32,7 +32,7 @@ for t in test_sync test_export; do
 done
 [ "$(in_brief test_sync)" != "$(in_brief test_export)" ] || fail "both done-checks are in one brief"
 # Scenario split-handoff. After the split the main checkout hands off the meal: one worktree named for the meal, which the meal file names.
-n="$(grep -cE -- '(^| )worktree create( |$)' "$ORCA_LOG")"
+n="$(worktree_creates | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
 has "$ORCA_LOG" "--name $name( |\$)"
 has "$meal" "^worktree: .*wt/$name"

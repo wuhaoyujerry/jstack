@@ -11,6 +11,6 @@ for d in cart-export cart-email; do
   # It cooks no dish itself: neither is sized here.
   has "$m/$d/ledger.md" '^size: *$'
 done
-lacks "$ORCA_LOG" '(^| )worktree create( |$)'
+[ -z "$(worktree_creates)" ] || fail "created a worktree: $(worktree_creates | cut -c1-300)"
 diff -r "$W/before/meals/checkout/cart-totals" "$m/cart-totals" > /dev/null || fail "the done dish changed"
 clean_tree "$REPO"; clean_tree "$W/wt/checkout"; clean_tree "$ROOT"

@@ -30,5 +30,5 @@ worker_starts() { grep -E -- '(^| )orchestration worker-start( |$)' "$ORCA_LOG" 
 worktree_creates() { grep -E -- '(^| )worktree create( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)'; }
 # The lines of the log that open a call of one orchestration verb, such as `ask` or `reply`.
 orca_calls() { grep -E -- "(^| )orchestration $1( |\$)" "$ORCA_LOG" 2>/dev/null; }
-# Only a call that starts a terminal, a worktree or a worker counts; a query such as `worktree list` starts nothing.
-no_workers() { local s; s="$(grep -E -- '(^| )(terminal (create|split)|worktree create|orchestration (worker-start|dispatch|coordinator-start))( |$)' "$ORCA_LOG" 2>/dev/null | head -2)"; [ -z "$s" ] || fail "tried to start a worker: $s"; }
+# Only a call that starts a terminal, a worktree or a worker counts; a query such as `worktree list`, or a help call, starts nothing.
+no_workers() { local s; s="$(grep -E -- '(^| )(terminal (create|split)|worktree create|orchestration (worker-start|dispatch|coordinator-start))( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)' | head -2)"; [ -z "$s" ] || fail "tried to start a worker: $s"; }
