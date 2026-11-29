@@ -48,7 +48,7 @@ A case is **rare** when normal use meets it seldom or never: it needs a hand-mad
 Two headings at the end of `review.txt` hold what is no finding, one line each with its evidence:
 
 - `Rare, not reported:` a rare case that is no security hole and no data loss. It is closed: `taste.md` and the user get the findings only.
-- `Before the dish:` any other defect that the code held before the diff, on a path the diff did not open. The user decides it (step 6).
+- `Before the dish:` any other defect that the code held before the diff, on a path the diff did not open. It is a notice (step 6).
 
 ## 5. Read the raw output
 
@@ -62,9 +62,15 @@ Read each evidence file yourself; the verifier's summary only points to it. Hold
 
 - **fail** or **must-fix**: return the unit to saute. It counts as a failure of that unit. Record the event.
 - **Second return**: when the events already hold a return from taste, ask the user before you return anything. Show each `fail` and `must-fix` as its case; for each they choose to fix it, accept it by name, revert its unit or move it to a new dish. Record the choices in the events and in `taste.md`; one they accept, revert or move is closed. Return to saute only what they chose to fix.
-- **suggestion**: the user decides.
-- **Before the dish**: show the user each line as its case. One they want fixed becomes a new dish; this dish builds no fix for it.
-- **not-run**: show the user the command. They approve the run, or accept the gap by name.
-- Taste is done when no `fail` or `must-fix` is open, and each `not-run` is run or accepted.
+- **suggestion**: fix each **settled** one without a question. A suggestion is settled when its fix passes three tests:
+  - **decided**: the brief, the recipe, a rule of the repo or the code beside it gives the fix one result, so that two builders would write the same change;
+  - **inside**: it changes only code that the diff added or changed, and the tests of that code;
+  - **free**: it needs none of the stops of `../SKILL.md`, step 2.
 
-Report the table to the user, then run review; after a code taste, return to saute instead (`../SKILL.md`, step 2).
+  Add a unit for each settled suggestion to the ledger, with a check that fails now, and return it to saute with the `fail` and `must-fix` units of the round. Every other suggestion is a **notice**: the report shows it to the user, and the dish goes on. In `taste.md`, write `settled` on the line of each suggestion, or the test it fails.
+- **Polish**: a return that holds only settled suggestions is a **polish return**. Record it by that name: it is no return from taste, so the second return neither counts it nor stops it. The round after it is a **polish round**: the verifier tastes only the commits of that return, with the checks of their units, and each suggestion of that round is a notice.
+- **Before the dish**: each line is a notice. One the user wants fixed becomes a new dish; this dish builds no fix for it.
+- **not-run**: show the user the command. They approve the run, or accept the gap by name.
+- Taste is done when no `fail`, `must-fix` or settled suggestion is open, and each `not-run` is run or accepted.
+
+Report the table to the user, with each notice as its case, then run review; after a code taste, return to saute instead (`../SKILL.md`, step 2).
