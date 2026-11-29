@@ -49,7 +49,7 @@ On resume, `phase: taste` with a deploy unit not `pass` is the code taste; `phas
 
 ## 3. Hand off to a dish worktree
 
-Each dish is built in its own **dish worktree**, by a session there, so the main checkout keeps its branch and its tracked files. A session in the main checkout **hands off** the dish at its **handoff point**: the end of the size phase for a trivial dish, the end of the idea phase for any other. A session in another worktree writes that worktree to the ledger at the handoff point and cooks the dish there. A meal is handed off whole, to its meal agent: `meal.md`, step 2.
+Each dish is built in its own **dish worktree**, by a session there, so the main checkout keeps its branch and its tracked files. A session in the main checkout **hands off** the dish at its **handoff point**: the end of the size phase, for every size, so the idea phase runs in the dish worktree. A session in another worktree writes that worktree to the ledger at the handoff point and cooks the dish there. A dish of no meal in a later phase whose ledger names no worktree stays with the session that resumes it. A meal is handed off whole, to its meal agent: `meal.md`, step 2.
 
 1. Start the worktree and its agent from the current branch:
 

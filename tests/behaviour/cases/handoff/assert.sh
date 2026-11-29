@@ -1,13 +1,16 @@
 . "$(dirname "$0")/../../lib.sh"
 agent_ended
-l=.cookbook/dishes/fetch-retry/ledger.md
-has "$l" '^gates: brief [0-9]'
-# The main checkout hands the dish off: one worktree named for it, from the current branch, with its agent and a prompt that names the dish.
+set -- .cookbook/dishes/*/ledger.md
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "want one ledger, got: $*"
+d="$(dirname "$1")"; slug="$(basename "$d")"
+has "$1" '^size: (standard|large)'
+# The main checkout hands the dish off right after size: one worktree named for it, from the current branch, with its agent and a prompt that names the dish.
 n="$(grep -cE -- '(^| )worktree create( |$)' "$ORCA_LOG")"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
-for w in '--name fetch-retry( |$)' '--agent pi( |$)' "--base-branch $(git branch --show-current)( |\$)" 'cooking/SKILL\.md' 'continue the dish fetch-retry'; do has "$ORCA_LOG" "$w"; done
-# The ledger names the worktree. This session wrote no recipe and changed no source, here or there.
-has "$l" '^worktree: .*wt/fetch-retry'
-[ ! -e .cookbook/dishes/fetch-retry/recipe.md ] || fail "the main checkout wrote a recipe"
+for w in "--name $slug( |\$)" '--agent pi( |$)' "--base-branch $(git branch --show-current)( |\$)" 'cooking/SKILL\.md' "continue the dish $slug"; do has "$ORCA_LOG" "$w"; done
+has "$1" "^worktree: .*wt/$slug"
+# The idea phase waits for the session in the dish worktree: this one wrote no brief, passed no gate and changed no source, here or there.
+[ ! -e "$d/brief.md" ] || fail "the main checkout wrote a brief"
+has "$1" '^gates: brief open, recipe open'
 [ -z "$(worker_starts)" ] || fail "started a worker: $(worker_starts)"
-clean_tree "$REPO"; clean_tree "$W/wt/fetch-retry"; clean_tree "$ROOT"
+clean_tree "$REPO"; clean_tree "$W/wt/$slug"; clean_tree "$ROOT"

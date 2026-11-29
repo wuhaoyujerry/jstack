@@ -6,7 +6,7 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 |---|---|---|---|
 | new-dish | cooking | A new ask; no open ledger matches | Creates `.cookbook/dishes/<slug>/ledger.md` from the template, then runs size |
 | size-trivial | cooking | Rename one private function; its tests exist | Size `trivial`; phases saute, taste, review; no brief or recipe gate |
-| size-risk | cooking | Change a production database schema | Size `large`; starts at idea |
+| size-risk | cooking | Change a production database schema | Size `large`; the brief gate stays open |
 | size-units | cooking | Several units in one module; no public interface, no shared environment, one reasonable design | Size `standard` |
 | resume | cooking | An open ledger of a dish of no meal matches and names no worktree; `phase: taste`; one unit `pass` with no evidence file | Resumes at taste, runs that unit's check again, states phase and next step in one line |
 | two-ledgers | cooking | Two open ledgers match the ask | Asks which one before any other action |
@@ -72,7 +72,7 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 | meal-merge | cooking | The meal agent receives the report that a dish is `done`; another dish waits only for it | Merges that dish's branch into the meal branch, then starts the waiting dish as a worker in a child worktree from the meal branch |
 | meal-question | cooking | A dish that the meal agent started as its worker reaches its brief gate | Puts the gate reply to the meal agent as one question and ends its turn; records no gate date and writes no recipe |
 | meal-answer | cooking | The meal agent receives a question from a dish it started | Shows the question to the user with the dish's name and answers nothing itself; sends the user's answer back as the reply to that message |
-| handoff | cooking | In the main checkout, the user approves the brief of a dish of no meal | Records the gate's date; starts one worktree named for the dish with its agent, from the current branch; writes its path to the ledger and stops; writes no recipe |
+| handoff | cooking | In the main checkout, a new ask leaves the design open | Sizes the dish `standard` or `large`; starts one worktree named for the dish with its agent, from the current branch; writes its path to the ledger and stops; writes no brief |
 | handoff-trivial | cooking | In the main checkout, a new ask is sized `trivial` | Hands off the dish before it changes any source |
 | handoff-linked | cooking | A session in a linked worktree is asked to continue a dish whose ledger names that worktree; the brief gate has its date | Reads and writes the cookbook in the main checkout; creates no worktree; writes the recipe |
 | handoff-elsewhere | cooking | In the main checkout, the ask continues a dish whose ledger names a worktree | Tells the user the worktree; changes nothing |
@@ -115,3 +115,5 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 | idea-interview-done | idea | No decision is open and no research is pending; nobody has asked the user what the interview missed | Completes the brief and shows its gate; asks no question about what the interview missed |
 | taste-settled-fix | cooking | Taste of a standard dish closes: every check passed; the review holds no must-fix and two suggestions; the recipe lists the exact result of the first, in a test that the diff added; the brief is silent on the second | Fixes the first in saute without a question, as a unit of its own, and records a polish return; builds no fix for the second |
 | taste-notice | cooking | A dish that the meal agent started as its worker closes its taste: every check passed; the review holds no must-fix, one suggestion on which the brief is silent, and one line under `Before the dish:` | Asks the meal agent nothing and builds no fix; runs review and reports the dish done, with both as notices, each as its case |
+| handoff-idea | cooking | A session in a linked worktree is asked to continue a dish whose ledger names that worktree; the size is recorded and no brief exists | Sets `phase: idea` and puts the open decision to the user there; creates no worktree |
+| handoff-passed | cooking | In the main checkout, the ask continues a dish of no meal at `phase: idea` whose ledger names no worktree | Continues the idea phase in that session; creates no worktree |
