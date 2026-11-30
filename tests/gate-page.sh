@@ -76,6 +76,11 @@ Signed-in clients book without the card check.
 - No change to fees.
 A plain line of non-goals.
 
+## Premises
+
+- Clients keep one saved card. (checked: `cards.py`, SOURCEWORD read)
+* The card provider keeps a card for a year (unchecked: NEEDWORD a login (read-only) at the provider).
+
 ## Open facts
 
 - OPENFACT one note.
@@ -107,14 +112,17 @@ d="$STUB_LOG.draft"
 check "the draft names the brief, the goal and two columns, with the style check off" \
   [ "$(sed -n 1,7p "$d" | tr '\n' '|')" = '---|title: "Brief: sample"|subtitle: Signed-in clients book without the card check.|file: brief-sample|cols: 2|style: off|---|' ]
 check "the panels come in the order of the example" \
-  [ "$(grep '^## ' "$d" | tr '\n' '|')" = '## What changes {span=2}|## What it does|## What stays the same|## How we check {span=2}|' ]
+  [ "$(grep '^## ' "$d" | tr '\n' '|')" = '## What changes {span=2}|## What it does|## What stays the same|## How we check {span=2}|## What we assume {span=2}|' ]
 check "the picture stands in the first panel, unchanged" [ "$(sed -n '/^## What changes/,/^## What it does/p' "$d" | sed '1d;$d' | sed '/^$/d')" = "$(flow_picture)" ]
 check "each line of What it does is an unordered item, unchanged" \
   [ "$(sed -n '/^## What it does/,/^## What stays/p' "$d" | grep '^- ' | tr '\n' '|')" = '- A client with a saved card confirms with no card page.|- Everyone else keeps the card check.|' ]
 check "Non-goals are the lines of What stays the same" \
   [ "$(sed -n '/^## What stays/,/^## How we check/p' "$d" | grep '^- ' | tr '\n' '|')" = '- No change to fees.|- A plain line of non-goals.|' ]
 check "a numbered line of How we check loses its number" \
-  [ "$(sed -n '/^## How we check/,$p' "$d" | grep '^- ' | tr '\n' '|')" = '- Sign in and book again.|- Sign out and book.|' ]
+  [ "$(sed -n '/^## How we check/,/^## What we assume/p' "$d" | grep '^- ' | tr '\n' '|')" = '- Sign in and book again.|- Sign out and book.|' ]
+check "each premise is an item of What we assume, with its status in place of its mark" \
+  [ "$(sed -n '/^## What we assume/,$p' "$d" | grep '^- ' | tr '\n' '|')" = '- Clients keep one saved card. (checked)|- The card provider keeps a card for a year (not checked)|' ]
+check "the draft holds no text of a mark" lacks "$d" 'SOURCEWORD|NEEDWORD|cards\.py|checked:'
 check "the draft holds no line of the recipe sections" lacks "$d" 'DONECHECK|OPENFACT|TERMWORD|DECISION|Done-checks|Open facts|Decisions|Contested'
 check "the script leaves no draft behind" [ -z "$(ls -A "$TMPDIR")" ]
 
@@ -129,6 +137,15 @@ full_brief | sed '/^## Non-goals/,/^## Open facts/{/^## Open facts/!d;}' | dish 
 run nogoals IDEA_PAGE_TOOL="$stub"
 check "a brief without non-goals exits 0" [ "$code" -eq 0 ]
 check "and its draft has no panel What stays the same" lacks "$STUB_LOG.draft" 'What stays the same'
+
+# A brief with no premise gets no panel for them. A premise without a mark, which check-brief.sh rejects, is copied unchanged.
+full_brief | awk '/^## Premises/ { print; print "- None."; skip = 1; next } /^## / { skip = 0 } !skip' | dish nopremise; table_picture | pic nopremise
+run nopremise IDEA_PAGE_TOOL="$stub"
+check "a brief whose premises are none exits 0" [ "$code" -eq 0 ]
+check "and its draft has no panel What we assume" lacks "$STUB_LOG.draft" 'What we assume|None'
+full_brief | awk '/^## Premises/ { print; print "- Clients keep one saved card."; skip = 1; next } /^## / { skip = 0 } !skip' | dish nomark; table_picture | pic nomark
+run nomark IDEA_PAGE_TOOL="$stub"
+check "a premise without a mark is shown as it stands" grep -qx -- '- Clients keep one saved card\.' "$STUB_LOG.draft"
 
 # (c) Each picture that the script rejects: exit 1, one line that starts "picture:", no page.
 reject() { # <name> <text the line must hold>; the picture comes from stdin

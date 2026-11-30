@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests skills/idea/check-brief.sh on briefs in a temporary directory: each limit, the words it does not count, and a missing file.
+# Tests skills/idea/check-brief.sh on briefs in a temporary directory: each limit, the words it does not count, the marks of the
+# premises, and a missing file.
 # Usage: tests/check-brief.sh
 set -u
 
@@ -39,6 +40,9 @@ $(w 15)
 1. $(w 20)
 ## Non-goals
 $(w 40)
+## Premises
+- The fetch function has two callers (checked: \`rg 'fetch\\(' .\`)
+1. The staging account exists (unchecked: a read token for staging).
 ## Open facts
 - \`code\` here, and $(w 40)
 ## Contested shape: no
@@ -56,7 +60,7 @@ check "and exits 0" [ "$code" -eq 0 ]
 # One fault each. The other sections stay valid, so the output names only that fault.
 fault() { # <name> <section> <line>
   { printf '# Brief: sample\n## Goal\nA short goal.\n## What it does\n- One change.\n## How we check\n- One look.\n'
-    printf '## Done-checks\n- One outcome.\n## Decisions\n- One choice.\n'; } > "$T/$1.md"
+    printf '## Done-checks\n- One outcome.\n## Premises\n- none\n## Decisions\n- One choice.\n'; } > "$T/$1.md"
   awk -v h="## $2" -v add="$3" '{ print } $0 == h { print add }' "$T/$1.md" > "$T/$1.tmp" && mv "$T/$1.tmp" "$T/$1.md"
 }
 
@@ -81,13 +85,32 @@ check "a decision of 21 words is printed, without its label and date" grep -q '^
 fault bracket "Decisions" "- $(w 19) (two words)"; run bracket
 check "a bracket without a date counts as words" grep -q '^Decisions: 21 words, limit 20: ' <<<"$out"
 
+# A premise closes with its mark. The script reads the form of the mark: a line without one, and a mark without text, are printed.
+fault nomark "Premises" "- The account exists, says the earlier dish."; run nomark
+check "a premise without a mark is printed" grep -q '^Premises: no mark; .*: The account exists, says the earlier dish\.$' <<<"$out"
+check "and the exit is 1" [ "$code" -eq 1 ]
+fault emptymark "Premises" "- The account exists (checked: )"; run emptymark
+check "a mark without text is printed" grep -q '^Premises: no mark; ' <<<"$out"
+fault midmark "Premises" "- The account exists (unchecked: a token), I think"; run midmark
+check "a mark that does not close the line is printed" grep -q '^Premises: no mark; ' <<<"$out"
+# The premise is a line for the user: code stands only inside its mark, as in the brief above.
+fault premisecode "Premises" "- \`fetch\` has two callers (checked: client.py)"; run premisecode
+check "code before the mark is printed" grep -q '^Premises: code outside the mark; ' <<<"$out"
+printf '## Premises\nNone.\n' > "$T/none.md"; run none
+check "none without a list marker is a line" [ -z "$out" ]
+printf '## Goal\nA short goal.\n## Premises\n\n## Decisions\n- One choice.\n' > "$T/empty.md"; run empty
+check "a brief with no line under Premises is printed" grep -q '^Premises: no line; ' <<<"$out"
+printf '## Goal\nA short goal.\n' > "$T/nosection.md"; run nosection
+check "a brief without the section is printed" grep -q '^Premises: no line; ' <<<"$out"
+check "and the exit is 1" [ "$code" -eq 1 ]
+
 # The limit of lines: 6 changes, 4 looks.
 { printf '# Brief: sample\n## Goal\nA short goal.\n## What it does\n'; for i in 1 2 3 4 5 6; do echo "- Change $i."; done
-  printf '## How we check\n'; for i in 1 2 3 4; do echo "- Look $i."; done; printf '## Decisions\n- One choice.\n'; } > "$T/lines.md"
+  printf '## How we check\n'; for i in 1 2 3 4; do echo "- Look $i."; done; printf '## Premises\n- none\n## Decisions\n- One choice.\n'; } > "$T/lines.md"
 run lines
 check "a sixth change is printed" grep -q '^What it does: 6 lines, limit 5$' <<<"$out"
 check "a fourth look is printed" grep -q '^How we check: 4 lines, limit 3$' <<<"$out"
-printf '## How we check\n- a\n- b\n- c\n- d\n' > "$T/last.md"; run last
+printf '## Premises\n- none\n## How we check\n- a\n- b\n- c\n- d\n' > "$T/last.md"; run last
 check "the last section of a file is checked too" [ "$out" = "How we check: 4 lines, limit 3" ]
 
 run missing

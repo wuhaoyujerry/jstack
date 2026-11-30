@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Builds the gate page of a brief (SKILL.md, step 9): gate-page.html in the folder of the brief. The page holds the goal, the
 # picture, and the lines of What it does, Non-goals (as "What stays the same") and How we check, each copied unchanged.
+# The premises follow (as "What we assume"), each with `(checked)` or `(not checked)` in place of its mark: the text of a mark
+# may hold code, and stays in the brief.
 # answer-me-with-html renders it; the script opens no window.
 # Usage: gate-page.sh <brief.md> <picture.md>
 #        gate-page.sh --help    prints the two forms of a picture, with an example of each
@@ -128,6 +130,19 @@ panel() { # <title> <heading of the brief>: a panel of unordered items, or nothi
   local lines; lines="$(section "$2" | sed 's/^/- /')"
   [ -z "$lines" ] || printf '\n## %s\n%s\n' "$1" "$lines"
 }
+# The premises as items for the user. A premise and `none` are read by the two patterns of check-brief.sh: a line that it
+# rejects is copied unchanged, and `none` gives no item.
+premises() {
+  section Premises | awk '
+    tolower($0) ~ /^none\.?[ \t]*$/ { next }
+    match($0, /\((checked|unchecked):[ \t]+[^ \t].*\)\.?[ \t]*$/) {
+      status = (substr($0, RSTART, 9) == "(checked:") ? "checked" : "not checked"
+      s = substr($0, 1, RSTART - 1); sub(/[ \t]+$/, "", s)
+      print "- " s " (" status ")"; next
+    }
+    { print "- " $0 }
+  '
+}
 {
   printf -- '---\ntitle: "Brief: %s"\nsubtitle: %s\nfile: brief-%s\ncols: 2\nstyle: off\n---\n' "$slug" "$goal" "$slug"
   printf '\n## What changes {span=2}\n'
@@ -135,6 +150,8 @@ panel() { # <title> <heading of the brief>: a panel of unordered items, or nothi
   panel "What it does" "What it does"
   panel "What stays the same" "Non-goals"
   panel "How we check {span=2}" "How we check"
+  assumed="$(premises)"
+  [ -z "$assumed" ] || printf '\n## What we assume {span=2}\n%s\n' "$assumed"
 } > "$draft"
 # The draft line where the picture starts, to turn a line number of the tool into a line of the picture.
 start="$(awk '/^## What changes/ { print NR + 1; exit }' "$draft")"

@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Checks a brief against the limits of the idea skill (SKILL.md, step 8) and prints each line that breaks one.
+# It also prints each premise without a mark or with a backtick before it, and a brief with no line under `## Premises`. A mark
+# closes the line: `(checked: <source>)` or `(unchecked: <what its check needs>)`. It reads the form of a mark, never whether
+# the mark is true. gate-page.sh reads a premise and `none` by the same two patterns: change them in both.
 # Usage: check-brief.sh <brief.md>
 # Not counted as words: a list marker; in a decision, a label at its start such as "D3 Errors." or "D3 (2026-11-10):", and a
 # date in brackets at its end.
-# Exit: 0 the brief keeps every limit; 1 a line breaks one; 2 no brief at that path.
+# Exit: 0 the brief keeps every limit and marks every premise; 1 a line breaks one; 2 no brief at that path.
 set -euo pipefail
 
 [ -f "${1:-}" ] || { echo "check-brief.sh: no brief at '${1:-}'" >&2; exit 2; }
@@ -29,7 +32,19 @@ BEGIN { max_lines["Goal"] = 1; max_lines["What it does"] = 5; max_lines["How we 
     sub(/^D[0-9]+[^.:]*[.:][ \t]+/, "", l)
     sub(/[ \t]*\([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\)\.?[ \t]*$/, "", l)
     if (words(l) > 20) { printf "%s: %d words, limit 20: %s\n", sec, words(l), l; bad = 1 }
+  } else if (sec == "Premises") {
+    premises++
+    if (tolower(l) ~ /^none\.?[ \t]*$/) next
+    if (!match(l, /\((checked|unchecked):[ \t]+[^ \t].*\)\.?[ \t]*$/)) {
+      printf "Premises: no mark; end the line with (checked: <source>) or (unchecked: <what its check needs>): %s\n", l; bad = 1
+    } else if (substr(l, 1, RSTART - 1) ~ /`/) {
+      printf "Premises: code outside the mark; write the premise in plain words: %s\n", l; bad = 1
+    }
   }
 }
-END { close_section(); exit bad }
+END {
+  close_section()
+  if (!premises) { print "Premises: no line; list each fact that a decision or a done-check rests on, or `- none`"; bad = 1 }
+  exit bad
+}
 ' "$1"

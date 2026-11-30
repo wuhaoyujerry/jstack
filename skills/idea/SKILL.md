@@ -20,6 +20,8 @@ Interview the user relentlessly until every decision is settled, then write the 
 
 3. Facts are yours to find; decisions are the user's. Read the code or run a read-only command. If a fact needs fetching or history, follow `../research/SKILL.md` (from this skill's real directory) and keep asking the questions that do not depend on it. When its note arrives, add each decision it opens to the tree.
 
+   A **premise** is a fact that a decision or a done-check rests on. It is `checked` once this dish has seen it hold at its source (the code, the running system or its data): in your own read, or in a research note written for this dish. Until then it is `unchecked`, also when the ask, a linked issue, an earlier dish or memory states it. A premise that its source contradicts reopens the decisions that rest on it. A premise that stays `unchecked` opens a decision on the tree: name the premise, and ask whether the user gives what its check needs or goes on without it.
+
 4. When the user is unsure, give the trade-off and your evidence, name what you have not checked, and ask again.
 
 5. Sharpen the language as you go:
@@ -45,6 +47,9 @@ Interview the user relentlessly until every decision is settled, then write the 
    - <an outcome that a command or a named observation can show>
    ## Non-goals
    - <what stays as it is, in plain words>
+   ## Premises
+   - <a premise, in plain words> (checked: <the file, command or note that showed it>)
+   - <a premise, in plain words> (unchecked: <what its check needs>)
    ## Open facts
    - <a fact the recipe must find or confirm, or a mechanism>
    ## Terms
@@ -53,11 +58,11 @@ Interview the user relentlessly until every decision is settled, then write the 
    ## Decisions
    ```
 
-   The first three sections are for the user, in plain words a reader who has not seen the code understands: the goal in one sentence; what the dish changes, in at most 5 lines; how the user will see that it works, in at most 3 lines. Each line has 15 words or fewer and no code, identifier or issue criterion. The non-goals reach the user too: the gate page shows them under "What stays the same". Write each as one plain sentence without code that states what stays as it is, such as "Group bookings keep the card check" or "No change to how fees are charged". The other sections are for the recipe.
+   The first three sections are for the user, in plain words a reader who has not seen the code understands: the goal in one sentence; what the dish changes, in at most 5 lines; how the user will see that it works, in at most 3 lines. Each line has 15 words or fewer and no code, identifier or issue criterion. The non-goals reach the user too: the gate page shows them under "What stays the same". Write each as one plain sentence without code that states what stays as it is, such as "Group bookings keep the card check" or "No change to how fees are charged". The premises reach the user as well, under "What we assume", each as `checked` or `not checked`: write each as one plain sentence, with code only inside its mark, which the page leaves out. The other sections are for the recipe.
 
-   Write each done-check and each decision, also a decision the brief already holds, as one sentence of 20 words or fewer: the outcome, or the choice. A **mechanism** behind it (a command, an identifier, a code reference, the steps of a procedure) goes under `## Open facts`; the recipe writes the exact check of each done-check from there.
+   Write each done-check and each decision, also a decision the brief already holds, as one sentence of 20 words or fewer: the outcome, or the choice. A **mechanism** behind it (a command, an identifier, a code reference, the steps of a procedure) goes under `## Open facts`; the recipe writes the exact check of each done-check from there. List every premise under `## Premises` with its mark, as the template shows. A brief with no premise holds `- none` there.
 
-   Then run `check-brief.sh <dish>/brief.md` from this skill's real directory. It counts the lines and the words that the two paragraphs above limit, and prints each line over a limit. Rewrite each printed line and run it again: the brief is complete when it prints nothing.
+   Then run `check-brief.sh <dish>/brief.md` from this skill's real directory. It counts the lines and the words that the two paragraphs above limit, and prints each line over a limit. It also prints each premise without a mark or with code outside it, and a brief with no line under `## Premises`. Rewrite each printed line and run it again: the brief is complete when it prints nothing.
 
 9. **Gate.** A choice you made while writing the brief is a decision; ask it before the gate. Then show the user the **gate page**: one page with the goal, a picture of the change and the brief's lines for the user.
 
