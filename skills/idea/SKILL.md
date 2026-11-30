@@ -22,7 +22,7 @@ Interview the user relentlessly until every decision is settled, then write the 
 
 3. Facts are yours to find; decisions are the user's. Read the code or run a read-only command. If a fact needs fetching or history, follow `../research/SKILL.md` (from this skill's real directory) and keep asking the questions that do not depend on it. When its note arrives, add each decision it opens to the tree.
 
-   A **premise** is a fact that a decision or a done-check rests on. It is `checked` once this dish has seen it hold at its source (the code, the running system or its data): in your own read, or in a research note written for this dish. Until then it is `unchecked`, also when the ask, a linked issue, an earlier dish or memory states it. A premise that its source contradicts reopens the decisions that rest on it. A premise that stays `unchecked` opens a decision on the tree: name the premise, and ask whether the user gives what its check needs or goes on without it.
+   A **premise** is a fact that a decision or a done-check rests on. It is `checked` once this dish has seen it hold at its source (the code, the running system or its data): in your own read, or in a research note written for this dish. Until then it is `unchecked`, also when the ask, a linked issue, an earlier dish or memory states it. A premise that its source contradicts reopens the decisions that rest on it. A premise that stays `unchecked` opens a decision on the tree: name the premise, and ask whether the user gives what its check needs or goes on with the premise `unchecked`; the decisions that rest on it stay as the user settled them.
 
 4. When the user is unsure, give the trade-off and your evidence, name what you have not checked, and ask again.
 
