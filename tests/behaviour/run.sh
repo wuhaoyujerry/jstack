@@ -3,6 +3,9 @@
 # Usage: tests/behaviour/run.sh [case ...]
 # Env: RUNS per case and model (default 3), MODELS (space-separated), MODEL_MAP (another model map), TIMEOUT (seconds per turn), KEEP=1 keeps passing run dirs,
 # SRC tests the skills of another checkout (for example a worktree of an older commit).
+# BASE names a Git ref of the checkout under test, such as HEAD. A case that fails runs again, as often and on the models that
+# failed, with the skills of that ref and the case as it is now. A BASE line gives that pass rate: where it is no higher than the
+# rate of the FAIL line, the failure is from before the change under test.
 # A case may add prompt2.txt, prompt3.txt ...: each continues the same session as the user's next message (reply in out2.txt ...).
 # between.sh, if present, runs after turn 1 to save state for assert.sh.
 # The agent starts in the fixture repo. A case whose prompt names the improve skill starts in the skills copy, the home of
@@ -49,6 +52,13 @@ done
 
 if [ "$#" -gt 0 ]; then cases=("$@"); else
   cases=(); for d in "$here"/cases/*/; do [ -L "${d%/}" ] || cases+=("$(basename "$d")"); done
+fi
+
+base_root=""
+if [ -n "${BASE:-}" ]; then
+  base_root="$(mktemp -d "${TMPDIR:-/tmp}/jstack-bt-base-XXXXXX")"; trap 'rm -rf "$base_root"' EXIT
+  git -C "$repo_root" archive "$BASE" skills SCENARIOS.md SOURCES.md 2>/dev/null | tar -x -C "$base_root" 2>/dev/null
+  [ -d "$base_root/skills" ] || { echo "run.sh: the Git ref '$BASE' of $repo_root holds no skills." >&2; exit 2; }
 fi
 
 git_q() { git -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false "$@" >/dev/null; }
@@ -174,24 +184,36 @@ S
   fi
 }
 
-status=0
-for c in "${cases[@]}"; do
-  [ -d "$here/cases/$c" ] || { echo "$c: no such case"; status=2; continue; }
-  pids=(); outs=()
-  for m in $MODELS; do
+# Runs a case RUNS times on each given model, all at once. Prints one line for each model: "<model> <passed>:", then the run dir of each failure.
+batch() { # <case> <model> ...
+  local c="$1" m o mo passed fails pids=() outs=(); shift
+  for m in "$@"; do
     for _ in $(seq "$RUNS"); do
-      o="$(mktemp)"; outs+=("$m $o"); run_one "$c" "$m" > "$o" & pids+=("$!")
+      # The empty input is needed: batch runs in a process substitution, where a background job keeps the runner's input, and pi waits on an open one.
+      o="$(mktemp)"; outs+=("$m $o"); run_one "$c" "$m" > "$o" < /dev/null & pids+=("$!")
     done
   done
   wait "${pids[@]}"
-  for m in $MODELS; do
+  for m in "$@"; do
     passed=0; fails=""
     for mo in "${outs[@]}"; do
       [ "${mo% *}" = "$m" ] || continue; o="${mo#* }"
       if [ "$(cat "$o")" = pass ]; then passed=$((passed + 1)); else fails="$fails $(cut -d' ' -f2- "$o")"; fi
       rm -f "$o"
     done
-    if [ "$passed" -eq "$RUNS" ]; then echo "PASS $c $m $passed/$RUNS"; else echo "FAIL $c $m $passed/$RUNS:$fails"; status=1; fi
+    echo "$m $passed:$fails"
   done
+}
+
+status=0
+for c in "${cases[@]}"; do
+  [ -d "$here/cases/$c" ] || { echo "$c: no such case"; status=2; continue; }
+  failed=()
+  while read -r m rate; do
+    if [ "${rate%%:*}" -eq "$RUNS" ]; then echo "PASS $c $m $RUNS/$RUNS"; else echo "FAIL $c $m ${rate%%:*}/$RUNS:${rate#*:}"; status=1; failed+=("$m"); fi
+  done < <(batch "$c" $MODELS)
+  if [ -n "$base_root" ] && [ "${#failed[@]}" -gt 0 ]; then
+    while read -r m rate; do echo "BASE $c $m ${rate%%:*}/$RUNS on $BASE:${rate#*:}"; done < <(repo_root="$base_root"; batch "$c" "${failed[@]}")
+  fi
 done
 exit "$status"
