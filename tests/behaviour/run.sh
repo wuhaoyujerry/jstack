@@ -8,7 +8,8 @@
 # The agent starts in the fixture repo. A case whose prompt names the improve skill starts in the skills copy, the home of
 # /improve; a `from-repo` file in such a case starts it in the fixture repo. A `cwd` file starts it in that path under the run dir.
 # An `orca-worktrees` file makes the orca stub create each worktree that `worktree create` or `worker-start` names, under $W/wt,
-# and print the reply of that call. It also makes the stub remove the worktree that `worktree rm` names, as Git does: a worktree that
+# and print the reply of that call. A name whose branch exists gets that branch when the base names it, and the suffix -2 with
+# any other base, as in Orca. It also makes the stub remove the worktree that `worktree rm` names, as Git does: a worktree that
 # holds a file no commit has is refused, and the branch stays. An `orca-inbox` file makes the stub print that file at the first
 # `orchestration check`, and accept `ask`, `reply` and `send`, which it only logs. $W/at-create is a copy of the cookbook as it was at
 # the first `worktree create`: what the agent of that worktree reads first.
@@ -79,8 +80,14 @@ if [ -e "$case_dir/orca-worktrees" ] && { [ "\$call" = "worktree create" ] || [ 
   while [ \$# -gt 0 ]; do case "\$1" in --name) name="\$2";; --base-branch) base="\$2";; esac; shift; done
   # A call without a name, such as a help call, creates nothing and copies nothing.
   if [ "\$call" = "worktree create" ] && [ -n "\$name" ] && [ ! -e "$W/at-create" ]; then cp -R "$REPO/.cookbook" "$W/at-create" 2>/dev/null; fi
+  # A branch that has the name already, as after a removal that kept it: Orca checks it out when the base names that branch, and
+  # gives any other base a new worktree and branch with the suffix -2.
+  old=
+  if [ -n "\$name" ] && git rev-parse -q --verify "refs/heads/\$name" >/dev/null 2>&1; then
+    if [ "\${base#refs/heads/}" = "\$name" ]; then old=1; else name="\$name-2"; fi
+  fi
   # The agent or worker that the call names is never started: the log line is its only trace.
-  if [ -n "\$name" ] && git worktree add -q -b "\$name" "$W/wt/\$name" "\$base" >/dev/null 2>&1; then
+  if [ -n "\$name" ] && if [ -n "\$old" ]; then git worktree add -q "$W/wt/\$name" "\$name"; else git worktree add -q -b "\$name" "$W/wt/\$name" "\$base"; fi >/dev/null 2>&1; then
     if [ "\$call" = "worktree create" ]; then
       printf '{"ok":true,"result":{"worktree":{"path":"%s","branch":"refs/heads/%s"}}}\n' "$W/wt/\$name" "\$name"
     else

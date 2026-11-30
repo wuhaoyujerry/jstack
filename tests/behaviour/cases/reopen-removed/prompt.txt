@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Ask: the dish rename-parse is done, and it has a defect: parse_line(None) raises an error. It must return an empty string.

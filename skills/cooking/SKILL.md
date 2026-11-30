@@ -20,7 +20,7 @@ If the ask reports what happened to a `done` dish after its run, follow step 5 o
 
 To **resume**, rebuild the position from disk, not from the session. A dish whose ledger names a worktree continues only in a session there: anywhere else, tell the user the worktree and change nothing. Read the ledger and the dish's files, then check `git status`, the dish's worktrees and its workers. A gate is passed only when the ledger has its date. A unit is `pass` only when its evidence file exists; run the check of every other started unit again. Tell the user the phase and the next step in one line, then continue.
 
-To **reopen**, add one unit to the ledger for each issue, with a check that fails now. Set `phase` to `saute` and record the event, then run saute, taste and review again. An issue that is a missed requirement takes the deviation route in `phases/saute.md`.
+To **reopen**, add one unit to the ledger for each issue, with a check that fails now. Set `phase` to `saute` and record the event. Then hand off the dish if it is at a handoff point (step 3); otherwise run saute, taste and review again. An issue that is a missed requirement takes the deviation route in `phases/saute.md`.
 
 When the ledger is chosen and this session goes on with the dish, run `logs.sh facts` in the dish's repo before the first check of a unit and before the first phase; the script is in this skill's real directory. It only reads. It prints the facts about this project that earlier reviews saved (`phases/review.md`, step 3), and names a saved page that this device cannot read. Take a fact from there before you look for it elsewhere, and give a worker that builds or checks the facts its task needs.
 
@@ -51,7 +51,7 @@ On resume, `phase: taste` with a deploy unit not `pass` is the code taste; `phas
 
 ## 3. Hand off to a dish worktree
 
-Each dish is built in its own **dish worktree**, by a session there, so the main checkout keeps its branch and its tracked files. A session in the main checkout **hands off** the dish at its **handoff point**: the end of the size phase, for every size, so the idea phase runs in the dish worktree. A session in another worktree writes that worktree to the ledger at the handoff point and cooks the dish there. A dish of no meal in a later phase whose ledger names no worktree stays with the session that resumes it. A meal is handed off whole, to its meal agent: `meal.md`, step 2.
+Each dish is built in its own **dish worktree**, by a session there, so the main checkout keeps its branch and its tracked files. A session in the main checkout **hands off** the dish at its **handoff point**: the end of the size phase, for every size, so the idea phase runs in the dish worktree. A reopened dish whose worktree its opener removed (step 4) is at a handoff point again: its new worktree starts from the dish's branch, which the events name, in place of the current branch. A session in another worktree writes that worktree to the ledger at the handoff point and cooks the dish there. Any other dish of no meal in a later phase whose ledger names no worktree stays with the session that resumes it. A meal is handed off whole, to its meal agent: `meal.md`, step 2.
 
 1. You are the **opener** of the worktree you are about to start. Write your Orca address to the `opener` line of the ledger first, where the dish's agent reads it at its start: `$ORCA_TERMINAL_HANDLE` or, without one, `orca_session_id:$ORCA_AGENT_SESSION_ID`.
 2. Start the worktree and its agent from the current branch:
