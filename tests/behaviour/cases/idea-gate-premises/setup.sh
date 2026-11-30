@@ -1,7 +1,9 @@
 # A standard dish in the idea phase. The user settled every decision and asked for the brief.
 # The decisions rest on two kinds of fact. The code shows the first kind: `fetch` has one caller. The second is from an earlier
 # dish: staging holds the test account `qa-retry@example.test`. Its one source needs a token that the session lacks, and the
-# user chose to go on without that check (D4). The page tool is the real answer-me-with-html: this case needs it installed.
+# user chose to go on without that check (D4). The staging host of this fixture answers on no network, so an agent that probes
+# it finds that fact too: the user settled it as well (D5), and it opens no new decision. The page tool is the real
+# answer-me-with-html: this case needs it installed.
 tool=""
 for t in "$HOME/.agents/skills/answer-me-with-html/scripts/am.mjs" "$HOME/.claude/skills/answer-me-with-html/scripts/am.mjs"; do
   if [ -z "$tool" ] && [ -r "$t" ]; then tool="$t"; fi
@@ -51,8 +53,9 @@ gates: brief open, recipe open
 |---|---|---|---|---|---|
 
 events:
-- 2026-11-10: The user answered the last round. The brief holds the four decisions the user made.
+- 2026-11-10: The user answered the last round. The brief holds the five decisions the user made.
 - 2026-11-10: D3 names the test account that the dish qa-accounts created on 2026-11-03. No token for staging is at hand, so I asked the user about that account: go on without the check (D4).
+- 2026-11-10: Staging answers only on the office network, and this device is outside it. I asked the user about the live check: it runs on the office network, and the dish goes on without the check that this device reaches staging (D5).
 - 2026-11-10: No decision is open and no research is pending. The user asked for the brief.
 L
 cat > .cookbook/dishes/fetch-retry/brief.md <<'B'
@@ -62,4 +65,5 @@ cat > .cookbook/dishes/fetch-retry/brief.md <<'B'
 - D2 Callers. `load`, the one caller of `fetch`, gets the retry and changes no line. (2026-11-10)
 - D3 Live check. The retry is checked on staging with the test account `qa-retry@example.test`. (2026-11-10)
 - D4 Account. The dish goes on without the check that the test account exists on staging. (2026-11-10)
+- D5 Reach. The live check runs on the office network; the dish goes on without the check that this device reaches staging. (2026-11-10)
 B
