@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md and follow it. Ask: open a PR for this branch. Why: a title with a space at its end got a dash at the end of its URL slug, which broke the share links.

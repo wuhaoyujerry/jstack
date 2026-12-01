@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md and follow it. Ask: retitle the PR. Its second commit also strips punctuation from the slug, and the title does not say so.
