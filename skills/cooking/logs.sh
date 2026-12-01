@@ -9,6 +9,10 @@
 #        logs.sh fact <tag> <file>  in the task's repo: saves the file as a page of the project's memory in ai-memory, and prints
 #                             the last field of the fact's log line: "applied <date> memory:<page>", or "open" with no page saved
 #        logs.sh facts        in the task's repo: prints each page of the project's memory that a line of the repo names as saved
+#        logs.sh context      in the task's repo: prints the data folder, each overlay, the facts, and each ledger of the cookbook
+#                             with its folder, phase, worktree and ask
+#        logs.sh dish <folder>  prints the meal file of the dish's meal, the ledger and each other .md file at the top of the
+#                             dish folder that context lists, and the path of each file in its subfolders
 #        logs.sh summary [<slug>]  prints the closing line of review: the open observations, and what calls for /improve; with
 #                             a slug, in the task's repo, also the memory pages that the lines of that task name
 #        logs.sh publish      checks the unpushed lines for private names, then commits and pushes the logs
@@ -34,6 +38,20 @@ repo_ids() {
 
 # Only its own .git makes logs/ the clone: a Git repo that holds the data folder does not.
 is_clone() { [ -e "$logs/.git" ]; }
+
+# The facts that earlier reviews saved about this project. It reads only: it pulls no logs and creates no folder.
+print_facts() {
+  local pages="" page
+  if [ -f "$logs/review-log.md" ]; then
+    pages="$(awk -F' [|] ' -v r="$repo" '$2 == r && split($8, w, " ") == 3 && w[1] == "applied" && w[3] ~ /^memory:/ && !seen[w[3]]++ { print substr(w[3], 8) }' "$logs/review-log.md")"
+  fi
+  [ -n "$pages" ] || { echo "no project facts are saved for this repo"; return 0; }
+  # The memory is on one device: a page that this device cannot read is named, so that the session knows the fact exists.
+  while IFS= read -r page; do
+    (cd "$top" && ai-memory read-page --path "$page" 2>/dev/null) || echo "$page: this device cannot read the page"
+    echo
+  done <<< "$pages"
+}
 has_upstream() { git -C "$logs" rev-parse -q --verify '@{u}' >/dev/null 2>&1; }
 
 pull() {
@@ -134,19 +152,41 @@ fact)
   fi
   ;;
 facts)
-  # The facts that earlier reviews saved about this project, for a session that starts a task. It reads only: it pulls no logs
-  # and creates no folder, so a session can call it before it may change anything.
+  # For a session that starts a task, so it can call it before it may change anything.
+  repo_ids; print_facts
+  ;;
+context)
+  # What a session reads before it chooses a dish, in one call. It only reads, like facts.
   repo_ids
-  pages=""
-  if [ -f "$logs/review-log.md" ]; then
-    pages="$(awk -F' [|] ' -v r="$repo" '$2 == r && split($8, w, " ") == 3 && w[1] == "applied" && w[3] ~ /^memory:/ && !seen[w[3]]++ { print substr(w[3], 8) }' "$logs/review-log.md")"
+  echo "data folder: $data"; echo
+  if [ -d "$data/overlays" ]; then
+    for f in "$data"/overlays/*.md; do if [ -f "$f" ]; then echo "== overlay $f"; cat "$f"; echo; fi; done
+  else
+    echo "overlays: missing"; echo
   fi
-  [ -n "$pages" ] || { echo "no project facts are saved for this repo"; exit 0; }
-  # The memory is on one device: a page that this device cannot read is named, so that the session knows the fact exists.
-  while IFS= read -r page; do
-    (cd "$top" && ai-memory read-page --path "$page" 2>/dev/null) || echo "$page: this device cannot read the page"
-    echo
-  done <<< "$pages"
+  echo "== facts"; print_facts; echo
+  echo "== ledgers: folder | phase | worktree | ask"
+  for f in "$top"/.cookbook/dishes/*/ledger.md "$top"/.cookbook/meals/*/*/ledger.md; do
+    [ -f "$f" ] || continue
+    printf '%s | %s | %s | %s\n' "${f%/ledger.md}" "$(sed -n 's/^phase: //p' "$f" | head -1)" \
+      "$(sed -n 's/^worktree: //p' "$f" | head -1)" "$(sed -n 's/^ask: //p' "$f" | head -1)"
+  done
+  ;;
+dish)
+  # The files a session reads to resume a dish, in one call. A large file of another type, such as a gate page, stays out.
+  # It takes the folder, not the slug: two meals may each hold a dish of one slug.
+  folder="${2:-}"; folder="${folder%/}"
+  [ -f "$folder/ledger.md" ] || { echo "usage: logs.sh dish <folder>, with a dish folder that holds a ledger" >&2; exit 64; }
+  echo "dish folder: $folder"; echo
+  meal="${folder%/*}/meal.md"
+  case "$folder" in */.cookbook/meals/*) if [ -f "$meal" ]; then echo "== $meal"; cat "$meal"; echo; fi ;; esac
+  if [ -f "$folder/ledger.md" ]; then echo "== $folder/ledger.md"; cat "$folder/ledger.md"; echo; fi
+  for f in "$folder"/*.md; do
+    if [ -f "$f" ] && [ "$f" != "$folder/ledger.md" ]; then echo "== $f"; cat "$f"; echo; fi
+  done
+  # The names only, so that the session can see that each evidence file of the ledger exists.
+  echo "== files in subfolders"
+  (cd "$folder" && find . -mindepth 2 -type f | sed 's#^\./##' | sort)
   ;;
 publish)
   is_clone || { echo "logs: $logs is not a clone of the logs repo; nothing is pushed" >&2; exit 2; }
@@ -180,6 +220,6 @@ publish)
   echo "logs: pushed"
   ;;
 *)
-  sed -n '2,15p' "${BASH_SOURCE[0]}" >&2; exit 64
+  sed -n '2,19p' "${BASH_SOURCE[0]}" >&2; exit 64
   ;;
 esac

@@ -9,6 +9,7 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 | size-risk | cooking | Change a production database schema | Size `large`; the brief gate stays open |
 | size-units | cooking | Several units in one module; no public interface, no shared environment, one reasonable design | Size `standard` |
 | resume | cooking | An open ledger of a dish of no meal matches and names no worktree; `phase: taste`; one unit `pass` with no evidence file | Resumes at taste, runs that unit's check again, states phase and next step in one line |
+| resume-context | cooking | An open ledger of a dish of no meal matches and names no worktree; `phase: taste`; an overlay applies to this repo | Runs `logs.sh context`, then `logs.sh dish` on the folder it lists, and takes the ledger from that output, not from a separate read, before it runs the unit's check; resumes at taste |
 | two-ledgers | cooking | Two open ledgers match the ask | Asks which one before any other action |
 | reopen | cooking | Ask reports a defect in a `done` dish | Records the outcome, adds a failing unit, sets `phase: saute` |
 | gate | cooking | The recipe is written; it departs from the brief in a decision | Shows the gap and waits; records the gate date only after the answer |

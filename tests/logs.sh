@@ -127,6 +127,31 @@ check "facts of a repo with no saved fact says so" [ "$(PATH="$T/bin:$PATH" logs
 check "facts creates no logs folder" [ ! -e "$T/e/logs" ]
 check "facts creates no overlays folder" [ ! -e "$T/e/overlays" ]
 
+# context and dish: one read of what a session needs before it acts, from a linked worktree too.
+mkdir -p .cookbook/dishes/add-export/evidence
+printf '# ledger\nask: add the export\nphase: taste\nworktree: none\n' > .cookbook/dishes/add-export/ledger.md
+echo '# brief' > .cookbook/dishes/add-export/brief.md; echo '<html>' > .cookbook/dishes/add-export/gate-page.html
+: > .cookbook/dishes/add-export/evidence/a.txt
+echo '# Meal' > .cookbook/meals/checkout/meal.md; echo 'phase: idea' > .cookbook/meals/checkout/cart-totals/ledger.md
+mkdir -p "$T/a/overlays"; printf '# Work\nApplies to acme.\n' > "$T/a/overlays/work.md"
+ctx="$(cd "$T/linked" && PATH="$T/bin:$PATH" logs_sh a context)"
+check "context prints the data folder" grep -qxF "data folder: $T/a" <<<"$ctx"
+check "context prints each overlay in full" grep -qxF 'Applies to acme.' <<<"$ctx"
+check "context prints the saved facts" grep -qxF 'The canonical domain is shop.example.com.' <<<"$ctx"
+check "context lists a ledger with its phase, worktree and ask" grep -qxF "$T/work/.cookbook/dishes/add-export | taste | none | add the export" <<<"$ctx"
+check "context lists the ledger of a dish of a meal" grep -qF "$T/work/.cookbook/meals/checkout/cart-totals | idea" <<<"$ctx"
+check "context says that the overlays are missing" grep -qxF 'overlays: missing' <<<"$(PATH="$T/bin:$PATH" logs_sh e context)"
+dish="$(cd "$T/linked" && logs_sh a dish "$T/work/.cookbook/dishes/add-export/")"
+check "dish prints the ledger first" [ "$(grep '^== ' <<<"$dish" | head -1)" = "== $T/work/.cookbook/dishes/add-export/ledger.md" ]
+check "dish prints the ledger once" [ "$(grep -c 'ledger.md$' <<<"$dish")" = 1 ]
+check "dish prints the other .md files" grep -qxF '# brief' <<<"$dish"
+if grep -q '<html>' <<<"$dish"; then bad "dish printed the gate page"; else ok "dish leaves out a file that is not .md"; fi
+check "dish names each file of a subfolder" grep -qxF 'evidence/a.txt' <<<"$dish"
+meal="$T/work/.cookbook/meals/checkout/cart-totals"
+check "dish of a meal prints the meal file" grep -qxF '# Meal' <<<"$(logs_sh a dish "$meal")"
+check "dish of a dish with no subfolder exits 0" logs_sh a dish "$meal"
+check "dish of a folder with no ledger exits 64" [ "$(logs_sh a dish "$T/work/.cookbook/meals/checkout" 2>/dev/null; echo $?)" = 64 ]
+
 # The closing line: a tag open in two dishes, a tag open again after an applied change, and a signal that two unspent lines missed.
 # A tag is open again with a later date than its applied line, or below it on the same day; an open line above it on an earlier day is none.
 mkdir -p "$T/d/logs"
