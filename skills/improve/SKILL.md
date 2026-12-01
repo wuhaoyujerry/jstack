@@ -58,7 +58,7 @@ A group becomes a candidate **change** when it has the observations its category
 | recurrence | Revise or replace the earlier change | one observation |
 | lesson | A project fact goes to that project's ai-memory, in an existing page where one fits. A lesson that transfers becomes a candidate for the personal-knowledge review. | one observation |
 
-Prefer an automated check to a drive script, and a drive script to cooking text. A mechanical rule becomes a check; only a judgement call becomes written guidance.
+Prefer an automated check to a drive script, and a drive script to cooking text. A mechanical rule becomes a check; only a judgement call becomes written guidance. Propose each change that came from observations with a **level line**: `level: <level>`, then one sentence for each level ranked above it: why it does not stop the failure. The levels, highest first: `remove` deletes the sentence or example that led the agent into the failure; `check` is an automated check or a runtime hook; `script` is a drive script; `text` is written guidance.
 
 Before a `workflow` or `steering` change, search the skill text for a rule that already covers the tag. A hit makes the group **drift**: the rule exists and did not hold. A drift change takes the place of the row's change, for dishes in one repo too: it strengthens that rule where it stands, or moves it into a check; the text keeps one rule for it. Name the group `drift`, with the rule's file, when you propose it and in your last message.
 
@@ -72,7 +72,7 @@ Before you propose changes that edit a file in `skills/`, check them against `..
 
 A candidate scenario must be `fixed` for its own change. On `same` the edit does not address its observations: revise the edit and send it to the same judge, or drop the change and leave its observations `open`.
 
-The user approves each change, one at a time through the question tool, with its `broken` scenarios shown. A sizing change also shows the count of each verdict among the lines unspent for its signal. For a `broken` scenario the user chooses: revise the change, or accept it and update that scenario, with its behaviour case where one exists.
+The user approves each change, one at a time through the question tool, with its level line and its `broken` scenarios shown. A sizing change also shows the count of each verdict among the lines unspent for its signal. For a `broken` scenario the user chooses: revise the change, or accept it and update that scenario, with its behaviour case where one exists.
 
 Apply each approved change by the file it edits:
 
