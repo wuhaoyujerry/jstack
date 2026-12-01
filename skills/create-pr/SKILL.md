@@ -74,6 +74,8 @@ Take the ticket id from the branch name. Take a value from a fixed list, such as
 
 The body says what the diff cannot: why, proof, danger. The reviewer already has the diff and the file list.
 
+From this skill's real directory, read `../technical-writing/SKILL.md` and `../unslop/SKILL.md`, then write the body to both standards.
+
 Use the repo's PR template: look in `.github/`, the root and `docs/`, and prefer a variant that its name or text marks for an agent author. Fill every section and remove the template's comments. A section that does not apply reads `N/A` and the reason. Check a box only when it is true; a required box that stays empty is a gate. Put each part below in the template section that matches it, and add a section at the end for a part that has none.
 
 Without a template, the body is these four sections:
@@ -99,7 +101,7 @@ Without a template, the body is these four sections:
   - `**Depends on:**` each PR that must merge before or after this one, with its state.
   - `**Gates:**` each open gate, with who closes it and when; or `none`.
 
-The body is done when every sentence is true of the diff at the head. Check the claims that go wrong most: a setting that the body calls off and the diff turns on, an environment that the body names and the diff skips, a count.
+The body is done when every sentence is true of the diff at the head and meets both standards. Check the claims that go wrong most: a setting that the body calls off and the diff turns on, an environment that the body names and the diff skips, a count.
 
 For an **update**, start from the current body and change the fewest lines: the sections that the ask names and each stale line. Read the whole body against the diff at the head, also for an ask that only retitles: the update is done when no stale line is left and the evidence names the head. Keep every line that another author wrote as it is: a mention, a bot's block, a reviewer's note.
 
