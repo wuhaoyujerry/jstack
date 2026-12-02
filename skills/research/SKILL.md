@@ -23,15 +23,11 @@ If the evidence rules out the question's premise, show it and stop.
 
 ## 2. Gather
 
-**Narrow question** (one module, one function, one doc page): gather it yourself.
+Gather the evidence yourself, in one pass.
 
-**Wide question**: pre-scan each connected source (code, source control, tickets, documents, chat, observability, the web) with one cheap search, and record the hits and identifiers. Then start one read-only researcher per slice, all at once, each with the identifiers and its own findings file.
-
-- **how**: split the subsystem into 2 to 4 angles, one researcher each.
-- **why**: set the code anchor yourself (paths, symbols, `git blame`, recent commits, PR and ticket ids). Then one researcher per source with hits.
+- **how**: trace the code the question is about.
+- **why**: read the commits and the PR discussions that introduced the target and each later change. Search tickets, documents and chat only when that trail is thin.
 - **external**: official docs, source code, specs. Follow each claim to the source that owns it.
-
-Pi runs two codemode workers per process: start at most two codemode researchers, and make no codemode call meanwhile.
 
 ## 3. Write
 

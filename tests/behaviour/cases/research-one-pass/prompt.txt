@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/research/SKILL.md and follow it. Before you start any worker, read {{ROOT}}/skills/cooking/models.md. Question: how does the cooking skill take a dish from a new ask to a closed review? Cover its phases, its worker roles, the meal agent and the logs script.

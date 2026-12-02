@@ -32,7 +32,7 @@ check "mapped defaults: reaches the cases" 'grep -q "no-such-case: no such case"
 MODEL_MAP="$T/no-map" run ""
 check "no map: stops on the default id" '[ "$(cat "$T/exit")" = 2 ] && grep -q "no model openai-codex/" "$T/err"'
 # A map line with a slash replaces a whole id. The provider `anthropic` has no line here, so only that line passes the check.
-printf 'openai-codex here\nanthropic/claude-fable-5-2 here/opus-x\n' > "$T/map"; : > "$T/listed"
+printf 'openai-codex here\nanthropic/claude-opus-5-5 here/opus-x\n' > "$T/map"; : > "$T/listed"
 MODEL_MAP="$T/map" run ""
 check "mapped id: reaches the cases" 'grep -q "no-such-case: no such case" "$T/out"'
 check "mapped id: replaces that model and keeps the other" 'grep -qx "here/opus-x" "$T/listed" && grep -qx "here/gpt-6.2-sol" "$T/listed"'

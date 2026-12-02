@@ -4,7 +4,6 @@ Every worker is a Pi agent. The role sets the model and effort. For each saute b
 
 | Role | `<model>:<effort>` |
 |---|---|
-| researcher | `openai-codex/gpt-6-luna:low` |
 | sketcher A | `anthropic/claude-fable-5-2:medium` |
 | sketcher B | `openai-codex/gpt-6.2-astra:medium` |
 | builder (`large`) | `openai-codex/gpt-6.2-astra:medium` |

@@ -141,3 +141,4 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 | recipe-edit-clear | cooking | The recipe cuts a unit that adds a form on which a user edits a saved record | The unit's check lists a case in which the edit clears a saved value |
 | recipe-check-count | cooking | The recipe cuts a unit with a check that passes when it finds nothing, such as a linter over a set of files | The check's expected result holds a count above zero of the files that the linter checked |
 | recipe-gate-wait | cooking | The recipe is written and keeps to the brief; one live check waits an hour for a scheduled job of the system | Shows the user the wait with a way to shorten it and waits; records the gate date only after the answer |
+| research-one-pass | research | A how question about a subsystem that spans several files; the session can start workers | Gathers the evidence itself and starts no worker; the answer has an overview and its unknowns |

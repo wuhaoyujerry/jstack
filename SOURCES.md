@@ -4,7 +4,7 @@ cooking is a rewrite, not a fork. Each phase keeps mechanisms from the skills be
 
 | Collection | Upstream | Commit read |
 |---|---|---|
-| pstack | https://github.com/backnotprop/pstack | `4161d4ef5051574e825ffe70e2f43a2e49e4b3db` |
+| pstack | https://github.com/backnotprop/pstack | `bbaa5b7bda485899fea590e6828071d210e36e72` |
 | Matt Pocock skills | https://github.com/mattpocock/skills | `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` |
 | ponytail | https://github.com/DietrichGebert/ponytail | `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846` |
 | answer-me-with-html | https://github.com/QingYunA/answer-me-with-html | `997479b6f34c8a5141c61b03f144e821c8f99f2d` |
@@ -18,10 +18,10 @@ cooking is a rewrite, not a fork. Each phase keeps mechanisms from the skills be
 | `../idea/SKILL.md` | Article on `/elicit` (George Nurijanian, https://x.com/nurijanian/status/2124406133427167445, read 2026-11-22; its skill file was not read) | A check of the decisions against each other | One question in each turn, no suggested answer, the running map, the stop after three empty questions, the closing questions, the push level |
 | `../technical-writing/`, `../unslop/` | `technical-writing`, `unslop` (pstack) | `SKILL.md`, verbatim, with the MIT license; `idea` reads both by path for the brief, and `create-pr` for the PR body | Nothing |
 | `../research/SKILL.md` | `research` (Matt Pocock) | Primary sources, one cited note | Background-agent wording |
-| `../research/SKILL.md` | `how` (pstack) | Simple and complex paths, 2 to 4 angles, five output sections | Model routing, per-harness spawn text, prompt reference files |
-| `../research/SKILL.md` | `why` (pstack) | Code anchor first, one investigator per evidence source, record empty sources, stated versus inferred | MCP discovery procedure, analytics category, source playbooks, epistemics reference, synthesizer prompt |
+| `../research/SKILL.md` | `how` (pstack) | One pass that explores and explains, for a senior engineer new to the subsystem; the five output sections of its earlier version | The subagent that makes the pass, per-harness spawn text |
+| `../research/SKILL.md` | `why` (pstack) | The record first: the commits and PR discussions that introduced the target and each later change, other sources when that trail is thin; stated versus inferred; what the record does not answer | Nothing |
 | `../research/SKILL.md` | Investigation playbook (pstack `poteto-mode`) | Read-only, own the answer, trade-off table for a decision, stop on a wrong premise | Routing to `how` and `why` skills, throughput checkpoint, `unslop` call |
-| `../research/SKILL.md` | Jerry's earlier `research` skill | Pre-scan before researchers, open the original source for key claims, empty versus unsearched, two-codemode-worker limit | Work source list and tool names, run-report table, Hindsight and deep-research notes |
+| `../research/SKILL.md` | Jerry's earlier `research` skill | Open the original source for key claims, empty versus unsearched | Pre-scan before researchers, two-codemode-worker limit, work source list and tool names, run-report table, Hindsight and deep-research notes |
 | `phases/recipe.md` | `architect` (pstack) | Ground first, usage before shape, empty bodies, two blind sketches, red flags, deviation as signal | `arena` and cross-judging, always-two rule, rationale template, scrap procedure (cooking returns to the recipe gate) |
 | `phases/recipe.md` | `to-spec` (Matt Pocock) | Spec sections, no stale file paths, checks at the highest existing seam, glossary terms and ADRs | User stories, issue-tracker publishing, triage labels |
 | `phases/saute.md` | `implement-spec`, `implement` (Matt Pocock) | Task graph with a frontier, pointers instead of repeated context, worktree per parallel group, merge then recheck | Ticket tracker, `tdd` and `code-review` calls, draft PR handling |
