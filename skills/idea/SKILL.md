@@ -20,7 +20,7 @@ Interview the user relentlessly until every decision is settled, then write the 
 
 2. In each **round**, ask as many frontier questions as fit in one question-tool call, with your recommended answer first in each and marked. Wait for the answers, write each decision under `## Decisions` in `<dish>/brief.md`, then recompute the frontier and ask the next round.
 
-3. Facts are yours to find; decisions are the user's. Read the code or run a read-only command. If a fact needs fetching or history, follow `../research/SKILL.md` (from this skill's real directory) and keep asking the questions that do not depend on it. When its note arrives, add each decision it opens to the tree.
+3. Facts are yours to find; decisions are the user's. Read the code or run a read-only command. If a fact needs fetching or history, follow `../research/SKILL.md` (from this skill's real directory), then add each decision that its answer opens to the tree.
 
    A **premise** is a fact that a decision or a done-check rests on. It is `checked` once this dish has seen it hold at its source (the code, the running system or its data): in your own read, or in a research note written for this dish. Until then it is `unchecked`, also when the ask, a linked issue, an earlier dish or memory states it. A premise that its source contradicts reopens the decisions that rest on it. A premise that stays `unchecked` opens a decision on the tree: name the premise, and ask whether the user gives what its check needs or goes on with the premise `unchecked`; the decisions that rest on it stay as the user settled them.
 

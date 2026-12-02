@@ -29,7 +29,7 @@ RUNS="${RUNS:-3}"
 # maps it in overlays/model-map.txt of its data folder, one "<provider or id> <replacement>" per line: `openai-codex openai` renames a provider, and
 # `anthropic/claude-opus-5-5 anthropic/claude-fable-5-2` replaces a model. The map changes these defaults only, never a given MODELS.
 if [ -z "${MODELS:-}" ]; then
-  MODELS="openai-codex/gpt-6.2-sol:medium anthropic/claude-opus-5-5:medium"
+  MODELS="openai-codex/gpt-6.2-sol:high anthropic/claude-opus-5-5:medium"
   map="${MODEL_MAP:-${JSTACK_DATA:-$HOME/.config/jstack}/overlays/model-map.txt}"
   if [ -f "$map" ]; then
     while read -r from to; do
