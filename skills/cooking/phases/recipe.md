@@ -26,11 +26,11 @@ Revise a sketch that shows a **red flag**:
 A **unit** is the smallest change that can be built, checked and committed alone. For each unit write:
 
 - what changes;
-- its **check**: a command and the expected result, or a named observation;
+- its **check**: a command and the expected result, or a named observation. Where the command selects or processes items (the tests a selector picks, the records a query checks, the files a linter reads), the expected result holds the count of them that the output must show, above zero;
 - the units it depends on;
 - `parallel: yes` only when its files overlap with no other parallel unit.
 
-Keep checks **lean**. Attach each at the highest existing **seam** that shows the behaviour; add a seam only when none does. Reuse an existing test when one shows it. A new test lists its cases in the unit: one per behaviour in the brief's done-checks, plus one per risky failure path in a parser or security code. A unit that writes state, enqueues work, calls an external provider or handles a webhook also lists at least one failure or edge case in its check: a partial failure, a retry or re-entry, or another caller path. A unit that writes a **script**, a run of commands that change a system outside the process (a shell script, a list of production commands), lists three more: an input that the script reads from that system is missing; one command fails; the run stops between two commands, by a kill or a dropped connection, with what the next run then finds. Its check runs each case with the real command, in its dry-run mode or on a scratch target: a stub passes input that the real command rejects.
+Keep checks **lean**. Attach each at the highest existing **seam** that shows the behaviour; add a seam only when none does. Reuse an existing test when one shows it. A new test lists its cases in the unit: one per behaviour in the brief's done-checks, plus one per risky failure path in a parser or security code. A unit that writes state, enqueues work, calls an external provider or handles a webhook also lists at least one failure or edge case in its check: a partial failure, a retry or re-entry, or another caller path. A unit that lets a user edit a saved record also lists the edit that clears a saved value. A unit that writes a **script**, a run of commands that change a system outside the process (a shell script, a list of production commands), lists three more: an input that the script reads from that system is missing; one command fails; the run stops between two commands, by a kill or a dropped connection, with what the next run then finds. Its check runs each case with the real command, in its dry-run mode or on a scratch target: a stub passes input that the real command rejects.
 
 A **judgement check** is a check whose verdict is an opinion: two readers of the same output can reach different verdicts, such as whether wording is clear or a design looks good. A check that every reader decides alike stays unmarked, also when only a person who looks can decide it, such as whether a page shows a photo. Mark each judgement check, and each check that changes a shared environment. A check that needs the deployed system is a **live check**: write it under `## Taste` with the unit it verifies, not as a unit.
 
@@ -63,6 +63,7 @@ The recipe is for agents: the user does not read it. The gate waits for the user
 - the two sketches differ in a design choice that is the user's to make;
 - the recipe departs from the brief in scope, a decision or a done-check;
 - the recipe marks a judgement check, and neither the brief nor the ledger events hold the user's answer on its opinion. A decision that leaves the work behind the check to the builder, such as its wording or its design, is that answer: the check stays a judgement check;
+- a check waits more than five minutes for a clock of the system, such as a scheduled job, a refresh interval or a log that lags. Recommend the fastest way to shorten the wait: a schedule moved forward, or a direct read of the state;
 - a unit failed twice and saute returned here;
 - the split test recommends a split.
 
