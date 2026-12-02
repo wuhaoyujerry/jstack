@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Ask: the dish rename-parse is done. Its pull request passed code review with no change asked, and every required check passed.

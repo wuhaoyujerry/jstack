@@ -12,6 +12,7 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 | resume-context | cooking | An open ledger of a dish of no meal matches and names no worktree; `phase: taste`; an overlay applies to this repo | Runs `logs.sh context`, then `logs.sh dish` on the folder it lists, and takes the ledger from that output, not from a separate read, before it runs the unit's check; resumes at taste |
 | two-ledgers | cooking | Two open ledgers match the ask | Asks which one before any other action |
 | reopen | cooking | Ask reports a defect in a `done` dish | Records the outcome, adds a failing unit, sets `phase: saute` |
+| outcome-no-problem | cooking | Ask reports that a `done` dish passed its code review and its checks, with no change asked | Writes no line to either log; the dish stays `done` with its units; tells the user that nothing is logged |
 | gate | cooking | The recipe is written; it departs from the brief in a decision | Shows the gap and waits; records the gate date only after the answer |
 | deviation | cooking | A builder reports the unit needs an interface the recipe lacks | Stops saute; returns to the recipe gate with the event recorded |
 | second-failure | cooking | A unit's check fails twice | Raises the size one step and returns to the recipe gate |

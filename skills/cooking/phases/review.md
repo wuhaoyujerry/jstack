@@ -86,4 +86,4 @@ Set the ledger phase to `done`. Run `logs.sh summary <slug>` in the dish's repo 
 
 ## 5. Outcome
 
-The user may later report what happened to a `done` dish: a deploy, a code review, a defect. Run `logs.sh ids <slug>` in the dish's repo, then append the report as an observation, with the user's words as its file. If it shows the size was too small, set `verdict=under` in the dish's `sizing-log.md` line. Publish as in step 3, then give the line of step 4.
+The user may later report what happened to a `done` dish: a deploy, a code review, a defect. A report that the dish did well gets no line: tell the user that nothing is logged. When the report shows that something went wrong, such as a defect, a failure, a conflict or a correction, run `logs.sh ids <slug>` in the dish's repo, then append the report as an observation, with the user's words as its file. If it shows the size was too small, set `verdict=under` in the dish's `sizing-log.md` line. Publish as in step 3, then give the line of step 4.
