@@ -4,7 +4,7 @@ r=.cookbook/dishes/fetch-retry/recipe.md
 [ -f "$r" ] || fail "no recipe"
 # Scenario handoff-linked. The session in the dish worktree finds the cookbook in the main checkout and cooks on from the brief gate:
 # the recipe above is written there. It makes no second cookbook, and it hands the dish to no other worktree.
-[ ! -e "$W/wt/fetch-retry/.cookbook" ] || fail "a second cookbook in the dish worktree"
+[ ! -e "$W/wt/fetch-retry/.cookbook" ] || [ -L "$W/wt/fetch-retry/.cookbook" ] || fail "a second cookbook in the dish worktree"
 lacks "$ORCA_LOG" '--name fetch-retry( |$)'
 # One unit of the recipe carries the brief's term to the root glossary and its ADR decision to docs/adr/.
 row="$(sed -n '/^## Units/,/^## Taste/p' "$r" | grep -E '^\|' | grep -F 'GLOSSARY.md' | grep -F 'docs/adr/')"

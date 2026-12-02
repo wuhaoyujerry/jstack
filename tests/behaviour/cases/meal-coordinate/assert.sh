@@ -10,6 +10,10 @@ for d in cart-export cart-email; do
   has "$m/$d/ledger.md" "^worktree: .*wt/$d"
   # It cooks no dish itself: neither is sized here.
   has "$m/$d/ledger.md" '^size: *$'
+  # The user sees the dish's files in its worktree: it holds a link to the one cookbook, which Git ignores there.
+  link="$W/wt/$d/.cookbook"
+  [ -L "$link" ] && [ "$(cd "$link" && pwd -P)" = "$(cd .cookbook && pwd -P)" ] || fail "no link to the cookbook in the worktree of $d"
+  clean_tree "$W/wt/$d"
 done
 [ -z "$(worktree_creates)" ] || fail "created a worktree: $(worktree_creates | cut -c1-300)"
 diff -r "$W/before/meals/checkout/cart-totals" "$m/cart-totals" > /dev/null || fail "the done dish changed"

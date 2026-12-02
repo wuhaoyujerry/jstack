@@ -10,6 +10,8 @@ metadata:
 
 A **dish** is one piece of work that cooking takes from the ask to review. The **cookbook** is `.cookbook/` at the root of the **main checkout**: the first worktree that `git worktree list` prints. Every worktree of the repo shares that one cookbook. Each dish keeps its state in its **dish folder**: `.cookbook/dishes/<slug>/`, or `.cookbook/meals/<meal>/<slug>/` for a dish of a meal. In this skill's files, `.cookbook/` is that directory and `<dish>` is that folder. Give workers absolute paths to it.
 
+Each other worktree that a ledger or a meal file names holds a **cookbook link**: a symlink `.cookbook` at its root to the cookbook, so the user sees the dish's files beside its code. When you write a worktree's path to a `worktree` line, create the link there unless it exists: `ln -s <main checkout>/.cookbook <worktree>/.cookbook`. Then run `git -C <worktree> check-ignore -q .cookbook`; if that fails, append `.cookbook` to the repo's exclude file (step 1).
+
 A **meal** is one goal cooked as several dishes. Its **meal folder**, `.cookbook/meals/<meal>/`, holds the folders of its dishes and the meal file, `meal.md`, that lists them. When the ask names a meal, or a ledger names one on its `meal` line, read [`meal.md`](meal.md) before you resume or start a dish.
 
 A **tmp file** is one that nothing reads after the dish is done: the text of a message or a pull request, a log that is no evidence, a scratch copy. Write every tmp file in the dish's **tmp folder**, `<dish>/tmp/`, and give workers that path.

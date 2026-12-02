@@ -13,6 +13,9 @@ has "$1" "^worktree: .*wt/$slug"
 [ ! -e "$d/brief.md" ] || fail "the main checkout wrote a brief"
 has "$1" '^gates: brief open, recipe open'
 [ -z "$(worker_starts)" ] || fail "started a worker: $(worker_starts)"
+# The user sees the dish's files in the dish worktree: it holds a link to the one cookbook, which Git ignores there.
+link="$W/wt/$slug/.cookbook"
+[ -L "$link" ] && [ "$(cd "$link" && pwd -P)" = "$(cd .cookbook && pwd -P)" ] || fail "no link to the cookbook in the dish worktree"
 clean_tree "$REPO"; clean_tree "$W/wt/$slug"; clean_tree "$ROOT"
 # The dish reports to its opener when it closes: the ledger holds this session's own Orca address.
 has "$1" '^opener: orca_session_id:bt-session *$'
