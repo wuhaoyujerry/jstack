@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests skills/cooking/logs.sh on temporary repos: ids and the task map, the leak check, the push, two devices, and the project
-# facts that it saves and prints, with a stub of `ai-memory`.
+# facts that it saves and prints, with a stub of `ai-memory`, and the scan of the sessions.
 # Usage: tests/logs.sh
 set -u
 
@@ -190,6 +190,26 @@ check "summary of a task names the memory pages of its lines" [ "$(logs_sh d sum
 mkdir -p "$T/c/logs"
 (cd "$T/c" && git init -q && printf '/logs/\n' > .gitignore)
 check "no clone: publish exits 2" [ "$(publish c)" = 2 ]
+
+# The scan of the sessions: what the user wrote after the ask, for each session outside a temporary directory.
+S="$T/pi/sessions"; mkdir -p "$S/--work-billing--" "$S/--tmp--" "$S/--here--"
+sess() { # <file> <cwd> <user message> ...
+  local f="$1"; printf '{"type":"session","cwd":"%s"}\n' "$2" > "$f"; shift 2
+  for m in "$@"; do printf '{"message":{"role":"user","content":[{"type":"text","text":"%s"}]}}\n{"message":{"role":"assistant","content":[{"type":"text","text":"agent reply"}]}}\n' "$m" >> "$f"; done
+}
+sess "$S/--work-billing--/one.jsonl" /work/billing 'the first ask' 'why did you do that' "$(printf 'x%.0s' $(seq 700))"
+sess "$S/--tmp--/fixture.jsonl" /tmp/fixture 'the fixture ask' 'a worker wake message'
+sess "$S/--here--/now.jsonl" /work/billing 'the ask of this session' 'a message of this session'
+scan() { PI_SESSION_FILE="$S/--here--/now.jsonl" logs_sh d sessions "$@"; }
+out="$(scan)"; billing="$(printf %s billing | shasum -a 256 | cut -c1-8)"
+check "sessions prints a later message under its file and repo id" [ "$out" = "== one.jsonl | repo=$billing"$'\n''why did you do that' ]
+check "sessions maps the repo id" grep -qxF "$billing | - | billing | /work/billing" "$T/d/overlays/tasks.txt"
+check "sessions done before a scan exits 64" [ "$(logs_sh e sessions done 2>/dev/null; echo $?)" = 64 ]
+check "no session file: exit 2" [ "$(PI_SESSION_FILE='' logs_sh d sessions >/dev/null 2>&1; echo $?)" = 2 ]
+scan done
+check "a recorded scan prints its sessions no more" [ -z "$(scan)" ]
+sleep 1; sess "$S/--work-billing--/two.jsonl" /work/billing 'another ask' 'not that file'
+check "a session after the recorded scan prints" [ "$(scan | tail -1)" = 'not that file' ]
 
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 [ "$fails" -eq 0 ]

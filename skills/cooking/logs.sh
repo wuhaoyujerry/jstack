@@ -15,6 +15,9 @@
 #                             dish folder that context lists, and the path of each file in its subfolders
 #        logs.sh summary [<slug>]  prints the closing line of review: the open observations, and what calls for /improve; with
 #                             a slug, in the task's repo, also the memory pages that the lines of that task name
+#        logs.sh sessions [<days>]  prints what the user wrote in this device's sessions since the last recorded scan, or in the
+#                             last <days> (default 14) with none: "== <session file> | repo=<id>", then one message per line
+#        logs.sh sessions done  records the last printed scan
 #        logs.sh publish      checks the unpushed lines for private names, then commits and pushes the logs
 # Exit: 1 a line holds a private name (publish); 2 the logs are not pushed.
 set -euo pipefail
@@ -188,6 +191,33 @@ dish)
   echo "== files in subfolders"
   (cd "$folder" && find . -mindepth 2 -type f | sed 's#^\./##' | sort)
   ;;
+sessions)
+  # The marker's time is the start of the last scan that `sessions done` recorded, so a session that grew during a scan prints again.
+  marker="$data/overlays/sessions-scanned"
+  if [ "${2:-}" = done ]; then
+    [ -e "$marker.next" ] || { echo "logs: no scan to record; run 'logs.sh sessions' first" >&2; exit 64; }
+    mv "$marker.next" "$marker"; exit 0
+  fi
+  [ -n "${PI_SESSION_FILE:-}" ] || { echo "logs: this runtime names no session file, so no session can be scanned" >&2; exit 2; }
+  # Pi keeps the sessions of each working directory in one folder; in a given session directory, they are in that directory.
+  root="$(dirname "$(dirname "$PI_SESSION_FILE")")"
+  mkdir -p "$(dirname "$map")"; touch "$map" "$marker.next"
+  if [ -e "$marker" ]; then since=(-newer "$marker"); else since=(-mtime "-${2:-14}"); fi
+  find "$root" -name '*.jsonl' "${since[@]}" ! -samefile "$PI_SESSION_FILE" | sort | while IFS= read -r f; do
+    cwd="$(head -1 "$f" | jq -r '.cwd? // empty' 2>/dev/null || true)"
+    # A session in a temporary directory is a test run or a worker's fixture: the user corrected nothing there.
+    case "$cwd" in "" | /tmp/* | /private/tmp/* | /private/var/* | /var/folders/*) continue ;; esac
+    # The first message is the ask, so a correction is a later one. A message above 600 characters is one that a tool wrote
+    # or the user pasted.
+    msgs="$(jq -rR 'fromjson? | select(.message?.role? == "user") | .message.content | if type == "array" then map(.text? | strings) | join(" ") else strings end | gsub("\\s+"; " ")' "$f" | tail -n +2 | awk 'length($0) <= 600')"
+    [ -n "$msgs" ] || continue
+    # The repo as `ids` names it; a directory that is gone, or is no Git repo, gets the id of its folder name.
+    top="$(git -C "$cwd" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p' || true)"
+    key="$(repo_key "${top:-$cwd}")"; repo="$(hash8 "$key")"
+    grep -qF "$repo | - | " "$map" || printf '%s | - | %s | %s\n' "$repo" "$key" "${top:-$cwd}" >> "$map"
+    printf '== %s | repo=%s\n%s\n' "$(basename "$f")" "$repo" "$msgs"
+  done
+  ;;
 publish)
   is_clone || { echo "logs: $logs is not a clone of the logs repo; nothing is pushed" >&2; exit 2; }
   cd "$logs"
@@ -220,6 +250,6 @@ publish)
   echo "logs: pushed"
   ;;
 *)
-  sed -n '2,19p' "${BASH_SOURCE[0]}" >&2; exit 64
+  sed -n '2,22p' "${BASH_SOURCE[0]}" >&2; exit 64
   ;;
 esac
