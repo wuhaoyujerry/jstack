@@ -30,9 +30,9 @@ Interview the user relentlessly until every decision is settled, then write the 
    - When a term conflicts with `GLOSSARY.md` at the repo root or with the code, ask which meaning is right.
    - Replace a vague term with one exact term.
    - Test a relationship between concepts with a concrete edge case.
-   - When a term settles, write it under `## Terms` in `<dish>/brief.md` at once: the term and one sentence. The recipe moves it to `GLOSSARY.md`.
+   - When a term settles, write it under `## Terms` in `<dish>/brief.md` at once: the term and one sentence, with each other term of `## Terms` or `GLOSSARY.md` that the sentence names in bold. The recipe moves it to `GLOSSARY.md`.
 
-6. A decision that replaces an ADR in `docs/adr/` names that ADR under `## Decisions`. Mark a decision `ADR` under `## Decisions` only when all three hold: it is hard to reverse, it would surprise a later reader, and it came from a real trade-off. Write its alternatives and the reason under `## Open facts`. The recipe moves it to `docs/adr/`.
+6. When a decision contradicts an ADR in `docs/adr/`, name the ADR and ask which holds; a decision that replaces an ADR names it under `## Decisions`. Mark a decision `ADR` under `## Decisions` only when all three hold: it is hard to reverse, it would surprise a later reader, and it came from a real trade-off. Write its reason under `## Open facts`. Add a rejected alternative only when a later reader would propose it again. The recipe moves it to `docs/adr/`.
 
 7. The interview is done when no decision on the tree is open and no research is pending.
 

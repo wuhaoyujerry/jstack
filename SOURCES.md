@@ -5,14 +5,14 @@ cooking is a rewrite, not a fork. Each phase keeps mechanisms from the skills be
 | Collection | Upstream | Commit read |
 |---|---|---|
 | pstack | https://github.com/backnotprop/pstack | `bbaa5b7bda485899fea590e6828071d210e36e72` |
-| Matt Pocock skills | https://github.com/mattpocock/skills | `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` |
+| Matt Pocock skills | https://github.com/mattpocock/skills | `fe3b143d813e0d9f0b22531e4e4c5f239745d643` |
 | ponytail | https://github.com/DietrichGebert/ponytail | `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846` |
 | answer-me-with-html | https://github.com/QingYunA/answer-me-with-html | `997479b6f34c8a5141c61b03f144e821c8f99f2d` |
 
 | cooking file (relative to `skills/cooking/`, except private overlays) | Source skill | Kept | Dropped |
 |---|---|---|---|
 | `../idea/SKILL.md` | `grilling` (Matt Pocock) | Design tree, frontier, rounds, recommended answer, agent finds facts, a relentless interview | Text format of a round and its "yes" wording: a round is one question-tool call |
-| `../idea/SKILL.md` | `domain-modeling` (Matt Pocock) | Challenge terms, edge-case scenarios, check against code, write a settled term at once, in-repo `GLOSSARY.md` and `docs/adr/`, three-part ADR test | Multi-context map, `superseded` status: a replaced ADR is deleted, format files |
+| `../idea/SKILL.md` | `domain-modeling` (Matt Pocock) | Challenge terms, edge-case scenarios, check against code, write a settled term at once, in-repo `GLOSSARY.md` and `docs/adr/`, three-part ADR test, bold for a glossary term inside a definition, alternatives only when worth recording, deletion of an ADR that fails the test, an ADR as a title and one paragraph | Multi-context map, `superseded` status: a replaced ADR is deleted, the rest of the format files, the code as the source of truth when it departs from an ADR: the user says which holds, deletion without a search for references |
 | `../idea/SKILL.md` | `reframe` (pstack) | The ask read as an expert in its field reads it, what the ask left out, the expert's term with its meaning in one plain sentence | The 8 to 12 ranked terms, a cited source for each term, neighboring fields, the list of problems the description could name, the rewritten description |
 | `../idea/SKILL.md`, `../idea/gate-page.sh` | `answer-me-with-html` (QingYun), release v0.6.2 | A Markdown draft that the tool renders as one HTML page, panels, change markers in a diagram, a link to the local page | The tool's page folder, a page that opens by itself, its style check, the reply button, the agent as the writer of the whole draft: a script copies the brief's lines |
 | `../idea/SKILL.md` | Article on `/elicit` (George Nurijanian, https://x.com/nurijanian/status/2124406133427167445, read 2026-11-22; its skill file was not read) | A check of the decisions against each other | One question in each turn, no suggested answer, the running map, the stop after three empty questions, the closing questions, the push level |
