@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: "Open or update a pull request. Use when the user asks to open a PR, push to one, or change its title or body."
+description: "Open or update a pull request. Use when the user asks to open a PR, push to one, or change its title or body, and when work in the session makes a PR's body stale: a changed scope, new evidence, a closed gate, an answer to a review."
 metadata:
   author: Jerry Wu
 ---
@@ -27,6 +27,8 @@ In a repo that others own, a change to what its users see links the issue where 
 ## 2. PR and base
 
 Run `gh pr view --json number,url,title,body,isDraft,baseRefName`. An open PR for this branch makes the run an **update**; no PR makes it a **create**.
+
+Work in the session can make the body stale with no ask about the PR: a plan or a scope agreed in chat, evidence gathered for a reviewer, a gate that closed. Run an update in that turn. A reply on the PR or a note on the ticket leaves the body stale.
 
 The base is the open PR's base. For a create it is the repo's default branch, unless the contribution rules or the branch's upstream name a release branch. A PR's commits live on a branch of their own: on the default branch, create one before you commit or push.
 
@@ -58,7 +60,7 @@ Add a small missing part yourself, as a commit. Tell the user about a large one 
 
 Evidence counts for the head only. A check that ran before the last commit ran on another change: run it again on the head, or list it as a gate.
 
-Every claim in the body about what the change does has an item of evidence, or reads `unverified` with who can verify it. An unverified claim is a gate when a revert cannot undo the merge, or when the merge itself changes a shared environment; for any other change the line in the body is enough. The PR holds only values you confirmed at their source: confirm an owner, a level or a limit that you are unsure of before you publish, or leave that entry out. A removal shows that nothing still uses the thing: the search you ran and, for a live resource, the word of its owner.
+Every claim in the body about what the change does has an item of evidence, or reads `unverified` with who can verify it. An unverified claim is a gate when a revert cannot undo the merge, or when the merge itself changes a shared environment; for any other change the line in the body is enough. The PR holds only values you confirmed at their source: confirm an owner, a level or a limit that you are unsure of before you publish, or leave that entry out. A removal shows that nothing still uses the thing: the search you ran, which covers every way a consumer reaches it, a read or a watch of the whole collection too, and, for a live resource, the word of its owner. A consumer that your evidence says it does not rule out is a gate.
 
 ## 5. Title
 
@@ -99,7 +101,7 @@ Without a template, the body is these four sections:
   - `**Blast radius:**` who or what breaks if the change is wrong. Consider every consumer.
   - `**Rollout:**` for a change that reaches a shared environment or more than one: the order, lowest risk first; the check that must pass between two steps, and what stops the rollout; the rollback.
   - `**Depends on:**` each PR that must merge before or after this one, with its state.
-  - `**Gates:**` each open gate, with who closes it and when; or `none`.
+  - `**Gates:**` each open gate, with who closes it and when; or `none`. A gate that closes leaves the body: delete its line. What the user says about themselves, such as their team or what they may approve, is for you: write no line that names who closed a gate.
 
 The body is done when every sentence is true of the diff at the head and meets both standards. Check the claims that go wrong most: a setting that the body calls off and the diff turns on, an environment that the body names and the diff skips, a count.
 

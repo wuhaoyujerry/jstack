@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md, for PR 7 of this branch. I am on the web team, so that approval is mine and you have it. Reply to Morgan's comment: slugs are stored when a post is created and never computed again, so existing posts keep theirs. I checked `posts/save.py`.

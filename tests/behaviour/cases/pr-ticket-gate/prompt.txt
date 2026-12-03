@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md and follow it. Ask: open a PR for this branch. Ticket ENG-415, "Remove RETRY_LIMIT": nothing reads it any more since billing moved to the queue. Acceptance: remove it only when every consumer is known to be gone; do not remove it while any consumer is unknown.

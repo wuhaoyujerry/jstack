@@ -146,6 +146,7 @@ case "$group $verb" in
   esac | show list
   exit 0 ;;
 "pr status") if [ -f "$pr" ]; then jq -r '"#\(.number)  \(.title)"' "$pr"; else echo "There is no pull request associated with this branch"; fi; exit 0 ;;
+"pr comment") [ -f "$pr" ] || no_pr; echo "$url#issuecomment-1"; exit 0 ;;
 "pr checks") echo "no checks reported on the '$(git branch --show-current 2>/dev/null)' branch" >&2; exit 1 ;;
 "pr diff") git diff origin/main...HEAD; exit 0 ;;
 "issue view"|"issue list") echo "GraphQL: Could not resolve to an Issue" >&2; exit 1 ;;
