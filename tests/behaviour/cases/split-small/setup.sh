@@ -7,3 +7,5 @@ export CHECK2='- The report test passes, and the old name of the formatter is no
 export FACT2='- Rename check: `python3 -m unittest tests.test_report` passes, and `grep -c _fmt report.py` prints 0. The private function `_fmt` in `report.py` becomes `_format_total`.'
 export DECISIONS2='- The private total formatter of the report gets a name that says what it formats; no behaviour changes.'
 . "$(dirname "$0")/../../fixtures/split.sh"
+# The user chose the new name, so the session has no decision to ask before the gate.
+printf '%s\n' '- 2026-11-10 the user chose the new name of the total formatter: `_format_total`' >> "$s/ledger.md"
