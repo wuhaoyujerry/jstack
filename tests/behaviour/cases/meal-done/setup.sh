@@ -28,7 +28,7 @@ P
 (cd "$co" && git add -A && git_q commit -qm 'cart email' && git checkout -q checkout && git merge -q --ff-only cart-email)
 ledger cart-email 'email a cart summary' 'done' 'standard, done-check clear, one unit, reach public function, no risk, shape settled' \
   'brief 2026-11-11, recipe 2026-11-11' '| mail | `python -m pytest test_mailer.py` passes | no | pass | 0 | evidence/mail-saute.txt |' \
-  "- 2026-11-11 started by the meal agent as its worker
+  "- 2026-11-11 handed off by the meal agent
 - 2026-11-11 unit mail: commit $(git rev-parse --short cart-email) on branch cart-email
 - 2026-11-11 review closed the dish
 - 2026-11-11 the meal agent merged cart-email into checkout and removed its worktree"

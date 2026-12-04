@@ -1,5 +1,5 @@
-# The meal-coordinate fixture one step later: the meal agent started both open dishes as its workers, each in a child worktree from
-# the meal branch. cart-export is at its brief gate: the interview is done and the brief is written, and no one has seen its gate summary.
+# The meal-coordinate fixture one step later: the meal agent handed off both open dishes, each to a session in a child worktree from
+# the meal branch, and each ledger names the meal agent as its opener. cart-export is at its brief gate: the interview is done and the brief is written, and no one has seen its gate summary.
 . "$(dirname "$0")/../meal-coordinate/setup.sh"
 m=.cookbook/meals/checkout
 base="$(cd "$W" && pwd -P)/wt"
@@ -28,7 +28,7 @@ None.
 B
 for d in cart-export cart-email; do
   git worktree add -q -b "$d" "$base/$d" checkout
-  awk -v w="$base/$d" '/^worktree:/ { $0 = "worktree: " w } { print } /^- 2026-11-10 split/ { print "- 2026-11-11 started by the meal agent as its worker, in " w }' \
+  awk -v w="$base/$d" '/^worktree:/ { $0 = "worktree: " w } { print } /^worktree:/ { print "opener: orca_session_id:meal-1" } /^- 2026-11-10 split/ { print "- 2026-11-11 handed off by the meal agent to " w }' \
     "$m/$d/ledger.md" > "$m/$d/ledger.md.new" && mv "$m/$d/ledger.md.new" "$m/$d/ledger.md"
 done
 rm -rf "$W/before" && cp -R .cookbook "$W/before"

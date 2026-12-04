@@ -57,7 +57,12 @@ On resume, `phase: taste` with a deploy unit not `pass` is the code taste; `phas
 
 Each dish is built in its own **dish worktree**, by a session there, so the main checkout keeps its branch and its tracked files. A session in the main checkout **hands off** the dish at its **handoff point**: the end of the size phase, for every size, so the idea phase runs in the dish worktree. A reopened dish whose worktree its opener removed (step 4) is at a handoff point again: its new worktree starts from the dish's branch, which the events name, in place of the current branch. A session in another worktree writes that worktree to the ledger at the handoff point and cooks the dish there. Any other dish of no meal in a later phase whose ledger names no worktree stays with the session that resumes it. A meal is handed off whole, to its meal agent: `meal.md`, step 2.
 
-1. You are the **opener** of the worktree you are about to start. Write your Orca address to the `opener` line of the ledger first, where the dish's agent reads it at its start: `$ORCA_TERMINAL_HANDLE` or, without one, `orca_session_id:$ORCA_AGENT_SESSION_ID`.
+1. You are the **opener** of the worktree you are about to start. Write your Orca address to the `opener` line of the ledger first, where the dish's agent reads it at its start. This command prints the address; copy its whole line:
+
+   ```bash
+   echo "${ORCA_TERMINAL_HANDLE:-orca_session_id:$ORCA_AGENT_SESSION_ID}"
+   ```
+
 2. Start the worktree and its agent from the current branch:
 
    ```bash
@@ -82,7 +87,7 @@ After review and its hooks, the dish closes:
    orca orchestration send --to <opener> --subject "dish <slug> is done" --body-file <file> --json
    ```
 
-   A dish of a meal reports to the meal agent instead (`meal.md`, step 3). When the ledger names no opener, or Orca refuses the message, the dish worktree stays: tell the user.
+   The opener of a dish of a meal is the meal agent. When the ledger names no opener, or Orca refuses the message, the dish worktree stays: tell the user.
 3. Delete the tmp folder, then end your turn.
 
 The opener removes the dish worktree. As the opener, when the report reaches you, run `orca worktree rm --worktree path:<worktree> --json`, which keeps the branch. Then set the `worktree` line of the ledger to `none`, record the removal and the branch in the events, and tell the user the closing line and the branch that holds the work. When Orca refuses, the worktree holds work that no commit has: show the user the error, and leave the worktree and the ledger as they are.

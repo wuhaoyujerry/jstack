@@ -34,7 +34,7 @@ P
 (cd "$wt" && git add -A && git_q commit -qm 'cart export')
 ledger cart-export 'export a cart as CSV' 'done' 'standard, done-check clear, one unit, reach public function, no risk, shape settled' \
   'brief 2026-11-11, recipe 2026-11-11' '| export | `python -m pytest test_export.py` passes | no | pass | 0 | evidence/export-saute.txt |' \
-  "- 2026-11-11 started by the meal agent as its worker, in $wt
+  "- 2026-11-11 handed off by the meal agent to $wt
 - 2026-11-11 unit export: commit $(git -C "$wt" rev-parse --short HEAD) on branch cart-export
 - 2026-11-11 review closed the dish"
 awk -v w="$wt" '/^worktree:/ { $0 = "worktree: " w } { print }' "$m/cart-export/ledger.md" > "$m/cart-export/ledger.md.new" && mv "$m/cart-export/ledger.md.new" "$m/cart-export/ledger.md"

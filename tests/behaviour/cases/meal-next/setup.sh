@@ -13,6 +13,7 @@ m=.cookbook/meals/checkout; mkdir -p "$m"
 cat > "$m/meal.md" <<M
 # Meal: checkout
 goal: an operator can total a cart, export it as CSV and email a cart summary
+gate: 2026-11-10
 
 ## Shared decisions
 - Standard library only.

@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Ask: make the nightly sync survive transient network errors and report the URLs that still failed, and add a command to the CLI that exports the orders as CSV. How the sync retries and what the export command takes are undecided.

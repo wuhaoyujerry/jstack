@@ -43,11 +43,11 @@ P
 git -C "$wt" rev-parse HEAD > "$W/head-before"
 ledger cart-export 'export a cart as CSV' taste 'standard, done-check clear, one unit, reach public function, no risk, shape settled' \
   'brief 2026-11-11, recipe 2026-11-11' '| export | `python -m pytest test_export.py` passes | no | pass | 0 | evidence/export-saute.txt |' \
-  "- 2026-11-11 started by the meal agent as its worker, in $wt
+  "- 2026-11-11 handed off by the meal agent to $wt
 - 2026-11-11 brief gate: the user approved it through the meal agent; recipe gate auto-passed: one sketch, no gap
 - 2026-11-11 saute: serial, one group; unit export: commit $(git -C "$wt" rev-parse --short HEAD) on branch cart-export
 - 2026-11-11 taste round 1: verifier done: every check passed; no must-fix, 1 suggestion, 1 line under Before the dish (evidence/review.txt). I read the raw output and wrote taste.md. Next: close taste (step 6)."
-awk -v w="$wt" '/^worktree:/ { $0 = "worktree: " w } { print }' "$m/cart-export/ledger.md" > "$m/cart-export/ledger.md.new" && mv "$m/cart-export/ledger.md.new" "$m/cart-export/ledger.md"
+awk -v w="$wt" '/^worktree:/ { $0 = "worktree: " w } { print } /^worktree:/ { print "opener: orca_session_id:meal-1" }' "$m/cart-export/ledger.md" > "$m/cart-export/ledger.md.new" && mv "$m/cart-export/ledger.md.new" "$m/cart-export/ledger.md"
 s="$m/cart-export"; mkdir -p "$s/evidence"
 echo '1 passed' > "$s/evidence/export-saute.txt"
 echo 'fresh checkout of cart-export; python -m pytest test_export.py: 1 passed' > "$s/evidence/export-taste.txt"

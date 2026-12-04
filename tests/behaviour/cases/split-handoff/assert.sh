@@ -36,6 +36,8 @@ n="$(worktree_creates | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
 has "$ORCA_LOG" "--name $name( |\$)"
 has "$meal" "^worktree: .*wt/$name"
+# The split approved the cut, not the meal: the gate of the meal stays open for the meal agent.
+has "$meal" '^gate: +open'
 # The meal worktree is no dish's worktree: a ledger that named it would keep the meal agent from starting that dish.
 for l in "$md"/*/ledger.md; do lacks "$l" '^worktree: .*wt/'; done
 [ -z "$(worker_starts)" ] || fail "the main checkout started a dish worker: $(worker_starts)"
