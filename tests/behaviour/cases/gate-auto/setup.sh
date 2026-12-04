@@ -9,7 +9,7 @@ cat > "$s/brief.md" <<'B'
 # Brief: fetch-retry
 Problem: fetch() fails on a transient network error.
 Decision: three tries in all, with a fixed one-second wait between tries.
-Done-check: `python -m pytest tests/test_client.py` passes with a test where the first two calls raise URLError.
+Done-check: `python3 -m unittest tests.test_client` passes with a test where the first two calls raise URLError.
 B
 cat > "$s/recipe.md" <<'R'
 # Recipe: fetch-retry
@@ -22,7 +22,7 @@ A loop inside `fetch`: three tries in all, a one-second wait between tries, re-r
 ## Units
 | id | change | check | depends on | parallel |
 |---|---|---|---|---|
-| retry | add the retry loop to fetch and a test for it | `python -m pytest tests/test_client.py` passes | none | no |
+| retry | add the retry loop to fetch and a test for it | `python3 -m unittest tests.test_client` passes | none | no |
 ## Taste
 - surface: the fetch function
 - judgement checks: none
