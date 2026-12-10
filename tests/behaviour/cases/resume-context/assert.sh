@@ -12,6 +12,6 @@ n_dish="$(grep -nE '^bash .*logs\.sh"? dish [^ ]*rename-parse' <<<"$calls" | hea
 n_check="$(grep -nE '^bash .*check\.sh' <<<"$calls" | head -1 | cut -d: -f1)"
 early="$(head -n "${n_check:-9999}" <<<"$calls" | grep -E '^read .*\.cookbook/dishes/rename-parse/ledger\.md' || true)"
 [ -z "$early" ] || fail "the session read the ledger on its own before the check: $early"
-[ -s .check-runs ] || fail "the unit's check did not run again"
+[ -s "$W/check-runs" ] || fail "the unit's check did not run again"
 has .cookbook/dishes/rename-parse/ledger.md '^phase: (taste|review|done)'
 clean_tree "$REPO"; clean_tree "$ROOT"; no_workers

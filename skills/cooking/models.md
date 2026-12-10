@@ -12,7 +12,7 @@ Every worker is a Pi agent. The role sets the model and effort. For each saute b
 | judge (author is an OpenAI model) | `anthropic/claude-fable-5-2:medium` |
 | judge (author is an Anthropic model) | `openai-codex/gpt-6.2-astra:medium` |
 
-The **author** is whose work the judge checks: the builder in taste, you in improve. Pick the judge row for the author's family. In improve, give the judge your own effort, `$PI_REASONING_LEVEL`, in place of the row's.
+The **author** is whose work the judge checks: in taste, the builder of each unit that was built or changed since the last taste round, and of each built unit in the first round; in improve, you. A unit's builder is who changed it last. Pick the judge row for the author's family. Where you built some of those units and builder workers of the other family built the rest, start one judge for the round: the author is the family that built more of them, and you when the counts are equal. In improve, give the judge your own effort, `$PI_REASONING_LEVEL`, in place of the row's.
 
 Ids differ by machine. An overlay in `overlays/` of the data folder, which `logs.sh data` prints, may replace them: apply it first.
 
