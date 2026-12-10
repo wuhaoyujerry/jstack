@@ -75,7 +75,7 @@ Before a `workflow`, `steering` or `habit` change, search the skill text, and fo
 
 For a recurrence or drift group whose rule text already states, check whether the agent's runtime sees the event the rule governs: a command, a tool call, a file write. If it does, propose a **runtime hook** in place of stronger text: code that the runtime runs on that event, such as a Pi extension or a permission rule, to block the action or show the agent the rule. The text keeps the rule for runtimes that lack the hook.
 
-Propose at most three changes, recurrences first, then most severe. Zero changes is a valid result: go to step 5.
+Rank the candidate changes: recurrences first, then most severe. Propose in that order every change that edits neither a file in `skills/` nor the global instructions, such as a memory page, an overlay or a file of another repo, and the first three of the changes that edit either. Zero changes is a valid result: go to step 5.
 
 ## 4. Approve and apply
 
