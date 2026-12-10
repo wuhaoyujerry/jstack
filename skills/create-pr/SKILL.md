@@ -118,4 +118,6 @@ Then run `gh pr checks` once. Fix now a failed check that judges the PR itself, 
 
 For an update, also read the PR's reviews and review comments. A decision that the user or a reviewer made outside the PR is in the diff and the body before anyone asks for review again.
 
+A reply that you draft to a review or a comment starts with an @-mention of its author's login, such as `@octocat`, so the author gets a notification.
+
 Reply with the PR's URL, its state as `draft` or `ready`, each open gate, and each review comment that names a defect or asks a question and has neither a fix on the head nor an answer.
