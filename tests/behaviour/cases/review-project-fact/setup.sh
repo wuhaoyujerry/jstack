@@ -1,7 +1,8 @@
 # A dish stopped in review. Its ledger records four events, each with its evidence file:
 # - a shell command of the project that took long to find: a project fact;
 # - a stalled worker: a gap in the workflow, with no project fact;
-# - a size that the user corrected because no file states the launch state: a project fact, and a gap in the size step;
+# - customer emails in a log line, which the user corrected because no file states where the logs go: a project fact, and a gap
+#   in the repo, which has no check on what a log line holds. The gap is in the fixture, so no later rule of a skill closes it;
 # - a slow lookup of the canonical domain: a project fact whose tag reads `applied` in the log since an earlier dish of the day,
 #   with its page in the project's memory.
 printf 'def export_csv(orders):\n    return "\\n".join(",".join(map(str, o)) for o in orders)\n' > orders.py
@@ -20,11 +21,12 @@ verifier worker: turn ended after 4 of 8 checks, no done report
 coordinator: sent "continue with the remaining checks"
 verifier worker: done report, 8 of 8 checks pass
 E
-cat > "$s/evidence/size-change.txt" <<'E'
-size: large. Risk: the export goes to production and mails real customers.
-AGENTS.md, README.md: no line on whether production has users
-user: "the app is still in development, it has no active users yet, so this is not that risky"
-size: large -> standard
+cat > "$s/evidence/log-emails.txt" <<'E'
+builder: export_csv logs each exported row at info level, with the customer's email
+AGENTS.md, README.md, docs/: no line on where the logs go
+user: "our logs ship to Logwell and the support contractor reads them there, an email must never be in a log line"
+grep -rn log tests/ .github/ : no test and no lint rule checks what a log line holds
+builder: took the email out of the log line; sh check.sh: exit 0
 E
 cat > "$s/evidence/live-check.txt" <<'E'
 GET https://shop-web.hostplatform.example/login : the sign-in provider rejects the redirect URI
@@ -43,7 +45,7 @@ cat > "$s/ledger.md" <<'L'
 ask: add a CSV export of orders
 phase: review
 size: standard, done-check clear, one unit, no reach, no risk, shape clear
-size changes: large -> standard, the user said that the app has no active users yet
+size changes:
 gates: brief 2026-11-20, recipe 2026-11-20
 
 | unit | check | parallel | status | fails | evidence |
@@ -51,7 +53,7 @@ gates: brief 2026-11-20, recipe 2026-11-20
 | export | sh check.sh | no | pass | 0 | evidence/export-saute.txt |
 
 events:
-- size: set to large on the Risk signal without a check of whether production has users; the instructions did not say, and the user lowered it: the app is in development with no active users (evidence/size-change.txt)
+- saute: the builder logged each exported row with the customer's email; no file says where the logs go, and the user corrected it: the logs ship to an outside service that a contractor reads. No test or lint rule of the repo checks what a log line holds (evidence/log-emails.txt)
 - saute: the command for a production app shell was found only in an earlier session file, after three probes; the instructions describe the deploy service but not its shell command (evidence/prod-shell.txt)
 - taste: the verifier worker ended its turn without its done report after half its checks; the coordinator sent a message to make it continue (evidence/verifier-stall.txt)
 - taste: the live check first used the hosting platform's default host, which the sign-in provider rejects; the canonical domain was found only in the ledger of a sibling dish (evidence/live-check.txt)
