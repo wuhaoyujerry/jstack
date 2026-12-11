@@ -18,7 +18,7 @@ A **tmp file** is one that nothing reads after the dish is done: the text of a m
 
 ## 1. Resume or start
 
-Resolve symlinks to find this skill's real directory, which holds `logs.sh`. First run `logs.sh context` in the repo of the ask. It only reads. It prints the data folder, each overlay, the saved facts, and each ledger of the cookbook with its folder, phase, worktree and ask.
+Resolve symlinks to find this skill's real directory, which holds `logs.sh`. First run `logs.sh context` in the repo of the ask. It only reads. It prints the data folder, each overlay, each saved fact as its page and title, and each ledger of the cookbook with its folder, phase, worktree and ask.
 
 If the ask reports what happened to a `done` dish after its run, follow step 5 of `phases/review.md` on that ledger; if it reports an issue to fix, also **reopen** the dish. Otherwise, if a ledger that `logs.sh context` lists matches this ask and is not `done`, **resume** it; when several match, first ask which. Otherwise choose a short slug that no dish folder has and create `.cookbook/dishes/<slug>/ledger.md` from the template below. Before you create it, run `git -C <main checkout> check-ignore -q .cookbook/x`; if that fails, append `.cookbook/` to the file that `git rev-parse --git-path info/exclude` prints.
 
@@ -26,7 +26,7 @@ To **resume**, rebuild the position from disk, not from the session. A dish whos
 
 To **reopen**, add one unit to the ledger for each issue, with a check that fails now. Set `phase` to `saute` and record the event. Then hand off the dish if it is at a handoff point (step 3); otherwise run saute, taste and review again. An issue that is a missed requirement takes the deviation route in `phases/saute.md`.
 
-The facts that `logs.sh context` prints are those that earlier reviews saved about this project (`phases/review.md`, step 3); it names a saved page that this device cannot read. Take a fact from there before you look for it elsewhere, and give a worker that builds or checks the facts its task needs.
+The facts that `logs.sh context` lists are those that earlier reviews saved about this project (`phases/review.md`, step 3), each as its page and its title; it names a saved page that this device cannot read. On entering a phase, and before a check or a worker spec, read each page whose title bears on that work: `logs.sh facts <page> ...` prints them in full. Take a fact from there before you look for it elsewhere, and give a worker that builds or checks the facts its task needs.
 
 Write each state change to the ledger before the next action.
 

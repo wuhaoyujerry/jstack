@@ -126,6 +126,11 @@ check "facts reads the memory from the main checkout" [ "$(sort -u "$T/memory-ca
 check "facts of a repo with no saved fact says so" [ "$(PATH="$T/bin:$PATH" logs_sh e facts)" = 'no project facts are saved for this repo' ]
 check "facts creates no logs folder" [ ! -e "$T/e/logs" ]
 check "facts creates no overlays folder" [ ! -e "$T/e/overlays" ]
+# A page by name: that page in full and no other, also a page that no line of this repo names.
+named="$(cd "$T/linked" && PATH="$T/bin:$PATH" logs_sh a facts facts/seed-step.md memory:facts/none.md 2>"$T/err")"
+check "facts prints a named page in full" grep -qxF 'Run the seed step.' <<<"$named"
+if grep -q 'canonical domain' <<<"$named"; then bad "facts prints a page that was not named"; else ok "facts prints only the named pages"; fi
+check "facts names a named page that this device cannot read" grep -qxF 'facts/none.md: this device cannot read the page' <<<"$named"
 
 # context and dish: one read of what a session needs before it acts, from a linked worktree too.
 mkdir -p .cookbook/dishes/add-export/evidence
@@ -134,10 +139,16 @@ echo '# brief' > .cookbook/dishes/add-export/brief.md; echo '<html>' > .cookbook
 : > .cookbook/dishes/add-export/evidence/a.txt
 echo '# Meal' > .cookbook/meals/checkout/meal.md; echo 'phase: idea' > .cookbook/meals/checkout/cart-totals/ledger.md
 mkdir -p "$T/a/overlays"; printf '# Work\nApplies to acme.\n' > "$T/a/overlays/work.md"
+echo "2026-10-05 | $repo | $task | navigation | titled | e | ledger.md | applied 2026-10-05 memory:facts/titled.md" >> "$log"
+printf '# Staff sign in on the canonical domain\n\nThe body of the page.\n' > "$T/memory-store/facts/titled.md"
 ctx="$(cd "$T/linked" && PATH="$T/bin:$PATH" logs_sh a context)"
 check "context prints the data folder" grep -qxF "data folder: $T/a" <<<"$ctx"
 check "context prints each overlay in full" grep -qxF 'Applies to acme.' <<<"$ctx"
-check "context prints the saved facts" grep -qxF 'The canonical domain is shop.example.com.' <<<"$ctx"
+# The saved facts as an index: the page and its title, which is the `#` line, or the first line of a page without one.
+check "context lists a saved fact by its page and title" grep -qxF 'facts/titled.md | Staff sign in on the canonical domain' <<<"$ctx"
+check "context lists a page without a title by its first line" grep -qxF 'facts/canonical-domain.md | The canonical domain is shop.example.com.' <<<"$ctx"
+if grep -q 'The body of the page' <<<"$ctx"; then bad "context prints the body of a fact page"; else ok "context prints no body of a fact page"; fi
+check "context names a page that this device cannot read" grep -qxF 'facts/prod-shell.md: this device cannot read the page' <<<"$ctx"
 check "context lists a ledger with its phase, worktree and ask" grep -qxF "$T/work/.cookbook/dishes/add-export | taste | none | add the export" <<<"$ctx"
 check "context lists the ledger of a dish of a meal" grep -qF "$T/work/.cookbook/meals/checkout/cart-totals | idea" <<<"$ctx"
 check "context says that the overlays are missing" grep -qxF 'overlays: missing' <<<"$(PATH="$T/bin:$PATH" logs_sh e context)"

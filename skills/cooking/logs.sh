@@ -8,9 +8,10 @@
 #        logs.sh tags         prints each tag of the review log once: "<tag> | <category> | <lines> | <first event>"
 #        logs.sh fact <tag> <file>  in the task's repo: saves the file as a page of the project's memory in ai-memory, and prints
 #                             the last field of the fact's log line: "applied <date> memory:<page>", or "open" with no page saved
-#        logs.sh facts        in the task's repo: prints each page of the project's memory that a line of the repo names as saved
-#        logs.sh context      in the task's repo: prints the data folder, each overlay, the facts, and each ledger of the cookbook
-#                             with its folder, phase, worktree and ask
+#        logs.sh facts [<page> ...]  in the task's repo: prints in full each named page of the project's memory, or with no page
+#                             each page that a line of the repo names as saved
+#        logs.sh context      in the task's repo: prints the data folder, each overlay, each saved fact as "<page> | <title>",
+#                             and each ledger of the cookbook with its folder, phase, worktree and ask
 #        logs.sh dish <folder>  prints the meal file of the dish's meal, the ledger and each other .md file at the top of the
 #                             dish folder that context lists, and the path of each file in its subfolders
 #        logs.sh summary [<slug>]  prints the closing line of review: the open observations, and what calls for /improve; with
@@ -43,16 +44,26 @@ repo_ids() {
 is_clone() { [ -e "$logs/.git" ]; }
 
 # The facts that earlier reviews saved about this project. It reads only: it pulls no logs and creates no folder.
-print_facts() {
-  local pages="" page
-  if [ -f "$logs/review-log.md" ]; then
+# The mode `index` prints one line for each page, "<page> | <title>", so that a session reads in full only the pages its work
+# needs; the title is the page's `#` line, or else its first line. The mode `full` prints each page. Pages given by name take the
+# place of the pages that the log names as saved.
+print_facts() { # index|full [<page> ...]
+  local mode="$1" pages="" page out; shift
+  if [ "$#" -gt 0 ]; then
+    pages="$(printf '%s\n' "$@" | sed 's/^memory://')"
+  elif [ -f "$logs/review-log.md" ]; then
     pages="$(awk -F' [|] ' -v r="$repo" '$2 == r && split($8, w, " ") == 3 && w[1] == "applied" && w[3] ~ /^memory:/ && !seen[w[3]]++ { print substr(w[3], 8) }' "$logs/review-log.md")"
   fi
   [ -n "$pages" ] || { echo "no project facts are saved for this repo"; return 0; }
   # The memory is on one device: a page that this device cannot read is named, so that the session knows the fact exists.
   while IFS= read -r page; do
-    (cd "$top" && ai-memory read-page --path "$page" 2>/dev/null) || echo "$page: this device cannot read the page"
-    echo
+    if ! out="$(cd "$top" && ai-memory read-page --path "$page" 2>/dev/null)"; then
+      echo "$page: this device cannot read the page"; [ "$mode" = index ] || echo
+    elif [ "$mode" = index ]; then
+      printf '%s | %s\n' "$page" "$(awk '/^# / { print substr($0, 3); f = 1; exit } !t && NF && $0 !~ /^path: / { t = $0 } END { if (!f) print t }' <<< "$out" | cut -c1-160)"
+    else
+      printf '%s\n\n' "$out"
+    fi
   done <<< "$pages"
 }
 has_upstream() { git -C "$logs" rev-parse -q --verify '@{u}' >/dev/null 2>&1; }
@@ -156,7 +167,7 @@ fact)
   ;;
 facts)
   # For a session that starts a task, so it can call it before it may change anything.
-  repo_ids; print_facts
+  repo_ids; shift; print_facts full "$@"
   ;;
 context)
   # What a session reads before it chooses a dish, in one call. It only reads, like facts.
@@ -167,7 +178,7 @@ context)
   else
     echo "overlays: missing"; echo
   fi
-  echo "== facts"; print_facts; echo
+  echo "== facts: page | title. \`logs.sh facts <page> ...\` prints a page in full"; print_facts index; echo
   echo "== ledgers: folder | phase | worktree | ask"
   for f in "$top"/.cookbook/dishes/*/ledger.md "$top"/.cookbook/meals/*/*/ledger.md; do
     [ -f "$f" ] || continue
