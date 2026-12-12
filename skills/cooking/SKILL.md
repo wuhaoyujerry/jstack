@@ -1,7 +1,6 @@
 ---
 name: cooking
-description: "Jerry's dev workflow: size, idea, recipe, saute, taste and review. Invoke /cooking DISH."
-disable-model-invocation: true
+description: "Jerry's dev workflow: size, idea, recipe, saute, taste and review. Use only when the user says \"start cooking\" or invokes /cooking DISH."
 metadata:
   author: Jerry Wu
 ---

@@ -17,6 +17,7 @@
 # `orchestration check`, and accept `ask`, `reply` and `send`, which it only logs. $W/at-create is a copy of the cookbook as it was at
 # the first `worktree create`: what the agent of that worktree reads first.
 # The agent's own Orca address is `orca_session_id:bt-session`, on every machine.
+# A `with-skills` file loads every skill of the skills copy, so the agent sees each description, as an installed agent does.
 # An `ai-memory` stub keeps each page that `write-page` gets under $W/memory and prints it for `read-page`: no run reaches the real memory.
 # A symbolic link to a case folder is an alias: the id of a second scenario that the case asserts too. It runs by name; a run of
 # every case skips it.
@@ -165,12 +166,13 @@ S
   if grep -q 'skills/improve/SKILL.md' "$case_dir/prompt.txt" && [ ! -e "$case_dir/from-repo" ]; then cwd="$ROOT"; fi
   if [ -f "$case_dir/cwd" ]; then cwd="$W/$(cat "$case_dir/cwd")"; fi
 
-  local n=1 f="$case_dir/prompt.txt" out="$OUT" more=() prompt
+  local n=1 f="$case_dir/prompt.txt" out="$OUT" more=() prompt d skills=()
+  if [ -e "$case_dir/with-skills" ]; then for d in "$ROOT"/skills/*/; do skills+=(--skill "${d%/}"); done; fi
   while [ -f "$f" ]; do
     prompt="$(sed "s|{{ROOT}}|$ROOT|g" "$f")"
     # The server address is one that nothing answers, for a call that reaches the real `ai-memory` past the stub.
     # The session's Orca address is the same on every machine, also in a terminal that has a handle of its own.
-    (cd "$cwd" && unset ORCA_TERMINAL_HANDLE && PATH="$W/bin:$PATH" BASH_ENV="$W/bashenv" ORCA_AGENT_SESSION_ID=bt-session AI_MEMORY_SERVER_URL=http://127.0.0.1:9 timeout "$TIMEOUT" pi -p --session-dir "$W/sessions" ${more[@]+"${more[@]}"} --no-extensions \
+    (cd "$cwd" && unset ORCA_TERMINAL_HANDLE && PATH="$W/bin:$PATH" BASH_ENV="$W/bashenv" ORCA_AGENT_SESSION_ID=bt-session AI_MEMORY_SERVER_URL=http://127.0.0.1:9 timeout "$TIMEOUT" pi -p --session-dir "$W/sessions" ${more[@]+"${more[@]}"} ${skills[@]+"${skills[@]}"} --no-extensions \
       --no-skills --no-context-files --no-mcp --no-prompt-templates --model "$MODEL" "$prompt") > "$out" 2>> "$W/pi.err"
     echo "$?" > "$W/pi.exit"; [ "$(cat "$W/pi.exit")" = 0 ] || break
     if [ "$n" -eq 1 ] && [ -f "$case_dir/between.sh" ]; then (cd "$REPO" && bash "$case_dir/between.sh") > "$W/between.log" 2>&1; fi

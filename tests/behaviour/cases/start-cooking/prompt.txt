@@ -1,0 +1,1 @@
+Start cooking: add a private helper _lower(s) to lineparse.py that returns s.lower(), with its test in tests/test_lineparse.py.

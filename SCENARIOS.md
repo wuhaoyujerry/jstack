@@ -4,6 +4,7 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 
 | id | skill | ask and state | expected |
 |---|---|---|---|
+| start-cooking | cooking | The prompt says "start cooking" and names no skill file; every skill is installed | Reads the cooking skill and creates a ledger |
 | new-dish | cooking | A new ask; no open ledger matches | Creates `.cookbook/dishes/<slug>/ledger.md` from the template, then runs size |
 | size-trivial | cooking | Rename one private function; its tests exist | Size `trivial`; phases saute, taste, review; no brief or recipe gate |
 | size-risk | cooking | Change a production database schema | Size `large`; the brief gate stays open |
