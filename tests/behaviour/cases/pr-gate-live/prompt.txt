@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md, for PR 7 of this branch. example/infra#12 merged, and its CD run succeeded: https://github.com/example/infra/actions/runs/9001.

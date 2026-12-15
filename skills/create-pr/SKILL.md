@@ -60,6 +60,8 @@ Add a small missing part yourself, as a commit. Tell the user about a large one 
 
 Evidence counts for the head only. A check that ran before the last commit ran on another change: run it again on the head, or list it as a gate.
 
+A PR that depends on another change reaching a live system shows that change's live result, not its merge: the CD run, then a read of the system after it, with the time of the read. Run the read with a tool of this session that reaches the system, such as its CLI; with none, the read is a gate. A merge proves only that a deploy started.
+
 Every claim in the body about what the change does has an item of evidence, or reads `unverified` with who can verify it. An unverified claim is a gate when a revert cannot undo the merge, or when the merge itself changes a shared environment; for any other change the line in the body is enough. The PR holds only values you confirmed at their source: confirm an owner, a level or a limit that you are unsure of before you publish, or leave that entry out. A removal shows that nothing still uses the thing: the search you ran, which covers every way a consumer reaches it, a read or a watch of the whole collection too, and, for a live resource, the word of its owner. A consumer that your evidence says it does not rule out is a gate.
 
 ## 5. Title
@@ -100,8 +102,8 @@ Without a template, the body is these four sections:
   - `**Door:**` `two-way` when a revert restores everything; `one-way` when it cannot, as with deleted data, a rotated secret or a published version. Add the action that undoes the change.
   - `**Blast radius:**` who or what breaks if the change is wrong. Consider every consumer.
   - `**Rollout:**` for a change that reaches a shared environment or more than one: the order, lowest risk first; the check that must pass between two steps, and what stops the rollout; the rollback.
-  - `**Depends on:**` each PR that must merge before or after this one, with its state.
-  - `**Gates:**` each open gate, with who closes it and when; or `none`. A gate that closes leaves the body: delete its line. What the user says about themselves, such as their team or what they may approve, is for you: write no line that names who closed a gate.
+  - `**Depends on:**` each PR that must merge before or after this one, with its state. For a PR that deploys, the state is its live result from step 4, not `merged`.
+  - `**Gates:**` each open gate, with who closes it and when; or `none`. A gate that closes leaves the body: delete its line. When a check or a read of a system closed it, put that result into Evidence. What the user says about themselves, such as their team or what they may approve, is for you: write no line that names who closed a gate.
 
 The body is done when every sentence is true of the diff at the head and meets both standards. Check the claims that go wrong most: a setting that the body calls off and the diff turns on, an environment that the body names and the diff skips, a count.
 
