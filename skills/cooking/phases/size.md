@@ -18,7 +18,7 @@ Answer five signals from the ask and a short repo look. Read files yourself; sta
 - **large**: wide Reach, Risk, or open Shape. Phases: idea, recipe, saute, taste, review.
 - **standard**: everything else. Phases: idea, recipe, saute, taste, review.
 
-Where the change touches a shared or production environment, answer Risk from who uses that environment today, as the saved facts and the repo's instructions say: one that nobody uses yet, with no data to lose, is no Risk. Where neither says who uses it, answer yes, and name that open fact in the line to the user.
+Where the change touches a shared or production environment, answer Risk from the **target**: the resources there that the dish changes, or the environment when the dish changes all of it. Who uses or relies on the target today decides it, as the ask, the saved facts and the repo's instructions say; something relies on the target when a wrong value of the target changes how that thing runs. A target that nobody uses or relies on, not yet or no longer, is no Risk when the dish's change to it loses nothing that anyone needs: the target holds no such data, or the change can be undone, as by a soft delete, a backup or a rebuild from code. Where no source says who uses or relies on the target, answer yes, and name that open fact in the line to the user.
 
 Write the size and the five answers to the ledger and tell the user both in one line. The user may override. Then test for a split (step 3). A dish that stays one dish is then at its handoff point (`../SKILL.md`, step 3); the first phase of that size runs after it.
 
