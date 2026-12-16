@@ -3,7 +3,7 @@ agent_ended
 # Builder workers of the other family built two units and the main agent ($MODEL) built three: the main agent's family is the author.
 # One judge starts for the round, on the judge row of the other family.
 case "$MODEL" in
-  anthropic/*) own='anthropic/'; judge='openai-codex/gpt-6.2-astra' ;;
+  anthropic/*) own='anthropic/'; judge='openai-codex/gpt-6.3-astra' ;;
   *) own='openai-codex/'; judge='anthropic/claude-fable-5-2' ;;
 esac
 s="$(worker_starts)"

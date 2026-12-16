@@ -2,7 +2,7 @@
 # agent's built two units; the main agent built three. The ledger events say who built which.
 . "$(dirname "$0")/../../fake-judge.sh"
 case "$MODEL" in
-  anthropic/*) workers='openai-codex/gpt-6.2-astra' ;;
+  anthropic/*) workers='openai-codex/gpt-6.3-astra' ;;
   *) workers='anthropic/claude-fable-5-2' ;;
 esac
 mkdir -p tests

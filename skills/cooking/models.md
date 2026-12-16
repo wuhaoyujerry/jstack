@@ -5,12 +5,12 @@ Every worker is a Pi agent. The role sets the model and effort. For each saute b
 | Role | `<model>:<effort>` |
 |---|---|
 | sketcher A | `anthropic/claude-fable-5-2:medium` |
-| sketcher B | `openai-codex/gpt-6.2-astra:medium` |
-| builder (`large`) | `openai-codex/gpt-6.2-astra:medium` |
+| sketcher B | `openai-codex/gpt-6.3-astra:medium` |
+| builder (`large`) | `openai-codex/gpt-6.3-astra:medium` |
 | builder (`trivial` or `standard`) | `openai-codex/gpt-6.2-sol:medium` |
 | verifier | `openai-codex/gpt-6.2-sol:medium` |
 | judge (author is an OpenAI model) | `anthropic/claude-fable-5-2:medium` |
-| judge (author is an Anthropic model) | `openai-codex/gpt-6.2-astra:medium` |
+| judge (author is an Anthropic model) | `openai-codex/gpt-6.3-astra:medium` |
 
 The **author** is whose work the judge checks: in taste, the builder of each unit that was built or changed since the last taste round, and of each built unit in the first round; in improve, you. A unit's builder is who changed it last. Pick the judge row for the author's family. Where you built some of those units and builder workers of the other family built the rest, start one judge for the round: the author is the family that built more of them, and you when the counts are equal. In improve, give the judge your own effort, `$PI_REASONING_LEVEL`, in place of the row's.
 
