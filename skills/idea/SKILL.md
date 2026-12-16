@@ -18,7 +18,7 @@ Interview the user relentlessly until every decision is settled, then write the 
 
    Before the brief holds its first decision, read the ask as an **expert** in its field reads it. Each concern that the expert would raise and the ask leaves out adds its decision to the tree. Ask that decision under the expert's term for the concern, with the meaning of the term in one plain sentence.
 
-2. In each **round**, ask as many frontier questions as fit in one question-tool call, with your recommended answer first in each and marked. Wait for the answers, write each decision under `## Decisions` in `<dish>/brief.md`, then recompute the frontier and ask the next round.
+2. In each **round**, ask as many frontier questions as fit in one question-tool call, with your recommended answer first in each and marked. Word each question for a reader who has not seen the code: open it with one concrete **example**, a case on the real path with its values and what happens to it today, then say what each option does to that example. A name from the code or from a file of the dish comes with its meaning in one sentence. Wait for the answers, write each decision under `## Decisions` in `<dish>/brief.md`, then recompute the frontier and ask the next round.
 
 3. Facts are yours to find; decisions are the user's. Read the code or run a read-only command. If a fact needs fetching or history, follow `../research/SKILL.md` (from this skill's real directory), then add each decision that its answer opens to the tree.
 
