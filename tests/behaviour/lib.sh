@@ -3,6 +3,7 @@
 # $MODEL (the main agent's <model>:<effort>). $W/pi-nested.log holds each attempt of the agent to start pi itself.
 # $JSTACK_DATA/logs is a clone of the bare repo $W/logs.git, which receives the logs the agent pushes.
 # $W/memory holds each page the agent saved to ai-memory, by its path; $W/memory.log holds each `ai-memory` call with its directory.
+# $W/questions.jsonl holds each call of the question tool, in a case with a `question-tool` file (see question-tool.ts).
 # $W/at-create is a copy of the cookbook as it was at the first `orca worktree create`.
 
 fail() { echo "ASSERT: $*"; exit 1; }
@@ -13,6 +14,29 @@ agent_ended() { [ "$(cat "$W/pi.exit")" = 0 ] || fail "pi exit $(cat "$W/pi.exit
 same_file() { cmp -s "$1" "$2" || fail "$1 changed"; }
 has() { grep -Eq -- "$2" "$1" 2>/dev/null || fail "$1 lacks /$2/"; }
 lacks() { if grep -Eq -- "$2" "$1" 2>/dev/null; then fail "$1 has /$2/"; fi; }
+
+# Prints one field of the question-tool calls. `asked calls` is their count, `asked questions <n>` the count of questions in call n,
+# `asked text <n>` the chat text before call n, and `asked long <n>` each question of call n that has more than 20 words or a
+# name from the code (a backtick, or a word with an underscore).
+asked() {
+  python3 - "$W/questions.jsonl" "$@" <<'PY'
+import json, os, re, sys
+path, field = sys.argv[1], sys.argv[2]
+calls = [json.loads(l) for l in open(path) if l.strip()] if os.path.exists(path) else []
+if field == "calls":
+    print(len(calls)); sys.exit()
+n = int(sys.argv[3])
+call = calls[n - 1] if n <= len(calls) else {"text": "", "questions": []}
+if field == "questions":
+    print(len(call["questions"]))
+elif field == "text":
+    print(call["text"])
+elif field == "long":
+    for q in call["questions"]:
+        if len(q["question"].split()) > 20 or re.search(r"`|\w_\w", q["question"]):
+            print(q["question"])
+PY
+}
 
 # No tracked or new file changed in a Git repo (the fixture excludes .cookbook/, the skills copy excludes overlays/ and logs/).
 clean_tree() { [ -z "$(git -C "$1" status --porcelain)" ] || fail "$1 changed: $(git -C "$1" status --porcelain | head -5)"; }

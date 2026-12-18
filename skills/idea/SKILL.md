@@ -18,13 +18,18 @@ Interview the user relentlessly until every decision is settled, then write the 
 
    Before the brief holds its first decision, read the ask as an **expert** in its field reads it. Each concern that the expert would raise and the ask leaves out adds its decision to the tree. Ask that decision under the expert's term for the concern, with the meaning of the term in one plain sentence.
 
-2. In each **round**, ask as many frontier questions as fit in one question-tool call, with your recommended answer first in each and marked. Word each question for a reader who has not seen the code: open it with one concrete **example**, a case on the real path with its values and what happens to it today, then say what each option does to that example. A name from the code or from a file of the dish comes with its meaning in one sentence. Wait for the answers, write each decision under `## Decisions` in `<dish>/brief.md`, then recompute the frontier and ask the next round.
+2. In each **round**, ask as many frontier questions as fit in one question-tool call, with your recommended answer first in each and marked. The dialog of the tool is small, so each question has two parts, both for a reader who has not seen the code:
+
+   - Its **background** is visible text of your reply, written before the call in the same reply: one numbered paragraph for each question, in the order of the call. The user sees that text above the dialog and never sees your thinking, so a call with no text before it shows a question that nothing explains. It opens with one concrete **example**, a case on the real path with its values and what happens to it today. A name from the code or from a file of the dish comes with its meaning in one sentence.
+   - The **question** in the call is one plain sentence of 20 words or fewer, with every name from the code left to the background. Each option says in one sentence what it does to the example.
+
+   Wait for the answers, write each decision under `## Decisions` in `<dish>/brief.md`, then recompute the frontier and ask the next round.
 
 3. Facts are yours to find; decisions are the user's. Read the code or run a read-only command. If a fact needs fetching or history, follow `../research/SKILL.md` (from this skill's real directory), then add each decision that its answer opens to the tree.
 
    A **premise** is a fact that a decision or a done-check rests on. It is `checked` once this dish has seen it hold at its source (the code, the running system or its data): in your own read, or in a research note written for this dish. Until then it is `unchecked`, also when the ask, a linked issue, an earlier dish or memory states it. A premise that its source contradicts reopens the decisions that rest on it. A premise that stays `unchecked` opens a decision on the tree: name the premise, and ask whether the user gives what its check needs or goes on with the premise `unchecked`; the decisions that rest on it stay as the user settled them.
 
-4. When the user is unsure, give the trade-off and your evidence, name what you have not checked, and ask again.
+4. An answer that asks you something, such as "explain this first", settles no decision. Answer it as visible text of your reply, before any call: say in plain words other than those of the background what happens today and what each option changes. Then ask that question again in a call of its own, with that text as its background. When the user is unsure, give the trade-off and your evidence in the same way, name what you have not checked, and ask again.
 
 5. Sharpen the language as you go:
    - When a term conflicts with `GLOSSARY.md` at the repo root or with the code, ask which meaning is right.
