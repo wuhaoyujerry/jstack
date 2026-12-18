@@ -43,6 +43,8 @@ When a phase ends, run its **hooks**: each `after <phase>` entry under `## Hooks
 
 A dish has two **gates**: the brief and the recipe. The user approves the brief; the recipe gate waits for the user only on a gap (`phases/recipe.md`, step 5). At each gate, test for a split, record the gate's date in the ledger and correct the size (`phases/size.md`, steps 2 and 3). Between gates, run to completion. Also stop for a destructive or production action, for a recipe deviation, and for a second return from taste (`phases/taste.md`, step 6). Where a gate or a stop asks the user to choose between options, word the question as step 2 of `../idea/SKILL.md` words one: with a concrete example. An ask for approval keeps the form that its step gives it.
 
+A **pending run** is work that the dish started or joined in another system and now waits on: a deploy, a CI job, a place in a queue. The wait is yours. Poll the status of that one run until it finishes or stops for an input: in a background process whose exit wakes you, where your runtime has one, or else in your turn. Tell the user the result. After a success, go on with the step that waited, such as the live checks. A run that stops for an input of the user is a wait for the user.
+
 A **deploy unit** changes production: a push, a deploy, a migration there. A dish that has one runs saute and taste twice:
 
 1. **Code saute**: every other unit, until each is `pass` with an evidence file and all work is on one branch. It ends no phase: run no hook.

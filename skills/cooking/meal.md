@@ -65,7 +65,7 @@ The meal is done when every dish is `done` and merged: tell the user, then close
 The **dish session** is the session that the meal agent started in the dish's own worktree. The `opener` line of the dish's ledger holds the meal agent's address; the `worktree` line names the session's worktree, or still `none` at its start.
 
 - **Idea.** Run the idea phase with the user, in your own session: ask each round through the question tool, and show the brief gate there. The user answers in that session.
-- **Later waits.** Where a later phase waits for the user, write the same text to a file in the tmp folder, send it to the meal agent as a question and end your turn. Orca wakes you with the user's answer, and only that answer ends the wait.
+- **Later waits.** Where a later phase waits for the user, the newest message in your session says where the user is. When the user wrote it there, as a typed message or as an answer to your question, put the wait to them in your session and send the meal agent no question. When it is the handoff prompt, or a message that Orca brought from the meal agent or from a worker, write the text of the wait to a file in the tmp folder, send it to the meal agent as a question and end your turn. Orca wakes you with the user's answer, and only that answer ends the wait.
 
   ```bash
   orca orchestration send --to <opener> --type question --subject "dish <slug>: <what waits>" --body-file <file> --json
