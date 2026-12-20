@@ -68,6 +68,12 @@ print_facts() { # index|full [<page> ...]
 }
 has_upstream() { git -C "$logs" rev-parse -q --verify '@{u}' >/dev/null 2>&1; }
 
+# No person answers a prompt of SSH in a run of this script: in batch mode SSH fails where it would wait for an input, and it
+# gives up on a host that does not answer. An SSH command that the caller or the Git config sets stands.
+if [ -z "${GIT_SSH_COMMAND:-}${GIT_SSH:-}" ] && ! { git -C "$logs" config --get core.sshCommand || git config --get core.sshCommand; } >/dev/null 2>&1; then
+  export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=20"
+fi
+
 pull() {
   is_clone && has_upstream || return 0
   local out
