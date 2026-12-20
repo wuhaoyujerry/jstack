@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Ask: make the fetch client survive transient network errors. Do it in two stages. Stage 1: analyze the client and its caller, write your plan, then stop for my approval. Stage 2: build it and open a pull request.
