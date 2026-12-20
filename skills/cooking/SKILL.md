@@ -43,6 +43,8 @@ When a phase ends, run its **hooks**: each `after <phase>` entry under `## Hooks
 
 A dish has two **gates**: the brief and the recipe. The user approves the brief; the recipe gate waits for the user only on a gap (`phases/recipe.md`, step 5). At each gate, test for a split, record the gate's date in the ledger and correct the size (`phases/size.md`, steps 2 and 3). Between gates, run to completion. Also stop for a destructive or production action, for a recipe deviation, and for a second return from taste (`phases/taste.md`, step 6). Where a gate or a stop asks the user to choose between options, word the question as step 2 of `../idea/SKILL.md` words one: a background with a concrete example as visible text before the call, and one short question in the call. An ask for approval keeps the form that its step gives it.
 
+The phases of the size run in full and in order, also when the ask or the opener (step 3) sets stages or stop points of its own. Map each one onto the phases: a stage is part of the phase that does its work; a stop point waits at the first gate after that work, or, where no gate follows, as a stop that asks the user as a gate does; a pull request waits for the close (step 4).
+
 A **pending run** is work that the dish started or joined in another system and now waits on: a deploy, a CI job, a place in a queue. The wait is yours. Poll the status of that one run until it finishes or stops for an input: in a background process whose exit wakes you, where your runtime has one, or else in your turn. Tell the user the result. After a success, go on with the step that waited, such as the live checks. A run that stops for an input of the user is a wait for the user.
 
 A **deploy unit** changes production: a push, a deploy, a migration there. A dish that has one runs saute and taste twice:
@@ -87,14 +89,15 @@ If the command fails, set the `opener` line back to `none`, show the error and s
 After review and its hooks, the dish closes:
 
 1. Remove every worktree that the dish started, except the dish worktree.
-2. Report to the opener that the ledger names. Write the closing line of review and the dish's branch to a file in the tmp folder, and send that file:
+2. When the ask, the opener or a rule of the repo wants a **pull request**, open it now from the dish's branch, with its text in a file of the tmp folder, and record its link in the ledger events. This is its only point: taste has passed. A dish of a meal opens none; its branch goes to the meal branch.
+3. Report to the opener that the ledger names. Write the closing line of review, the dish's branch, the state of each check in `taste.md` and the link of any pull request to a file in the tmp folder, and send that file:
 
    ```bash
    orca orchestration send --to <opener> --subject "dish <slug> is done" --body-file <file> --json
    ```
 
    The opener of a dish of a meal is the meal agent. When the ledger names no opener, or Orca refuses the message, the dish worktree stays: tell the user.
-3. Delete the tmp folder, then end your turn.
+4. Delete the tmp folder, then end your turn.
 
 The opener removes the dish worktree. As the opener, when the report reaches you, run `orca worktree rm --worktree path:<worktree> --json`, which keeps the branch. Then set the `worktree` line of the ledger to `none`, record the removal and the branch in the events, and tell the user the closing line and the branch that holds the work. When Orca refuses, the worktree holds work that no commit has: show the user the error, and leave the worktree and the ledger as they are.
 
