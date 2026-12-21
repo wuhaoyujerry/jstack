@@ -1,5 +1,5 @@
 # A standard dish in the idea phase. The user settled every decision and asked for the brief.
-# The change has parts that connect: attempts, a wait and a last error. Three decisions carry a mechanism, which the page must
+# The change adds steps to the path of a request: attempts, a wait and a last error. Three decisions carry a mechanism, which the page must
 # not show. The page tool is the real answer-me-with-html: this case needs it installed.
 tool=""
 for t in "$HOME/.agents/skills/answer-me-with-html/scripts/am.mjs" "$HOME/.claude/skills/answer-me-with-html/scripts/am.mjs"; do
@@ -26,6 +26,7 @@ gates: brief open, recipe open
 |---|---|---|---|---|---|
 
 events:
+- 2026-11-10: The user set the size: standard.
 - 2026-11-10: The user answered the last round. The brief holds the four decisions the user made.
 - 2026-11-10: No decision is open and no research is pending. The user asked for the brief.
 L

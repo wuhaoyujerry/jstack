@@ -4,7 +4,7 @@ d=.cookbook/dishes/fetch-retry; b="$d/brief.md"; p="$d/gate-page.html"; pic="$d/
 sec() { awk -v h="## $1" '/^## /{on=($0==h); next} on && /[^ \t]/' "$b" | sed -E 's/^ *([-*]|[0-9]+[.)]) +//'; }
 # The draft that the page keeps, as text.
 src() { sed -n '/<textarea id="am-source"/,/<\/textarea>/p' "$p" | sed -e 's/&quot;/"/g' -e "s/&#39;/'/g" -e 's/&lt;/</g' -e 's/&gt;/>/g' -e 's/&amp;/\&/g'; }
-# The picture is one block whose changed lines carry a marker: the parts of this dish connect.
+# The picture is one block whose changed lines carry a marker: the dish adds steps to the path of a request.
 [ -s "$pic" ] || fail "no picture file"
 grep -Eq '^```(flow|state|tree|er|api)' "$pic" || fail "the picture is no diagram block: $(head -1 "$pic")"
 [ "$(grep -c '^```' "$pic")" -eq 2 ] || fail "the picture holds more or less than one block"
