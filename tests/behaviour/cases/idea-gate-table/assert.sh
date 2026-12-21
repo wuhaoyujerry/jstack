@@ -2,7 +2,7 @@
 agent_ended
 d=.cookbook/dishes/error-wording; p="$d/gate-page.html"; pic="$d/gate-picture.md"
 src() { sed -n '/<textarea id="am-source"/,/<\/textarea>/p' "$p" | sed -e 's/&quot;/"/g' -e "s/&#39;/'/g" -e 's/&lt;/</g' -e 's/&gt;/>/g' -e 's/&amp;/\&/g'; }
-# No part of this change connects to another, so the picture is one Before and After table and no diagram block.
+# A change of wording has no step to draw, so the picture is one Before and After table and no diagram block.
 [ -s "$pic" ] || fail "no picture file"
 grep -Eq '^\| *Before *\| *After *\|' "$pic" || fail "the picture is no Before and After table: $(head -1 "$pic")"
 if grep -q '^```' "$pic"; then fail "the picture holds a diagram block"; fi

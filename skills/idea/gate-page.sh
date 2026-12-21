@@ -31,9 +31,9 @@ Usage: gate-page.sh <brief.md> <picture.md>
 Writes gate-page.html beside the brief and prints "goal: ..." and "page: file://...".
 The picture file holds one picture and no other text, in one of two forms.
 
-1. Parts connect: one fenced block of flow, state, tree, er or api. Start a line with
-   "+ " for a part the dish adds, "- " for a part it removes and "~ " for a part it
-   changes. Leave every other line bare.
+1. The default, a flow: one fenced block that draws the path the change touches.
+   Start a line with "+ " for a step the dish adds, "- " for a step it removes and
+   "~ " for a step it changes. Leave every other line bare.
 
    ```flow LR
    (Client) -> Picks a visit
@@ -47,9 +47,11 @@ The picture file holds one picture and no other text, in one of two forms.
    In a flow, "A -> B: label" is a link. (A) is a start or an end, {A?} is a decision
    and [A, B] is a box whose text holds a comma. Name a node by its text alone. A
    marker starts the line and marks every link on it. "~ A" on a line without an
-   arrow marks a changed node.
+   arrow marks a changed node. A block of state, tree, er or api takes the same
+   markers.
 
-2. No parts connect: one table with this header.
+2. Only for a change with no steps to draw, such as a change of wording: one table
+   with this header.
 
    | Before | After |
    |---|---|
