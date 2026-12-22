@@ -6,6 +6,11 @@
 # BASE names a Git ref of the checkout under test, such as HEAD. A case that fails runs again, as often and on the models that
 # failed, with the skills of that ref and the case as it is now. A BASE line gives that pass rate: where it is no higher than the
 # rate of the FAIL line, the failure is from before the change under test.
+# A GPT session runs in Fast mode where Fast mode is on for Pi on this machine, and only there: the packages of Pi's settings.json
+# list pi-fast (`npm:@diegopetrucci/pi-fast`), and extensions/fast.json of Pi's agent directory holds "enabled": true. A project
+# fast.json and the /fast toggle of a session do not count. The line `fast on: ...` or `fast off: ...` of the output says which it
+# is, and why. In Fast mode a run takes about a quarter less time and counts 2.5 times as much against the limits of the ChatGPT
+# plan. Every other model runs as without it.
 # A case may add prompt2.txt, prompt3.txt ...: each continues the same session as the user's next message (reply in out2.txt ...).
 # between.sh, if present, runs after turn 1 to save state for assert.sh.
 # The agent starts in the fixture repo. A case whose prompt names the improve skill starts in the skills copy, the home of
@@ -64,6 +69,18 @@ if [ -n "${BASE:-}" ]; then
   base_root="$(mktemp -d "${TMPDIR:-/tmp}/jstack-bt-base-XXXXXX")"; trap 'rm -rf "$base_root"' EXIT
   git -C "$repo_root" archive "$BASE" skills SCENARIOS.md SOURCES.md 2>/dev/null | tar -x -C "$base_root" 2>/dev/null
   [ -d "$base_root/skills" ] || { echo "run.sh: the Git ref '$BASE' of $repo_root holds no skills." >&2; exit 2; }
+fi
+
+# Fast mode follows Pi on this machine. Each state but the one that is on reads as off, so a run never pays for Fast mode by mistake.
+agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+fast_ext="$agent_dir/npm/node_modules/@diegopetrucci/pi-fast/index.ts" fast_cfg="$agent_dir/extensions/fast.json" fast_on=""
+if ! jq -e '[.packages[]? | if type == "object" then .source else . end | strings] | any(test("^npm:@diegopetrucci/pi-fast(@|$)"))' "$agent_dir/settings.json" > /dev/null 2>&1; then
+  echo "fast off: the packages of $agent_dir/settings.json do not list npm:@diegopetrucci/pi-fast"
+elif [ ! -f "$fast_ext" ]; then echo "fast off: $fast_ext is missing"
+elif [ ! -f "$fast_cfg" ]; then echo "fast off: $fast_cfg is missing"
+elif ! jq empty "$fast_cfg" 2> /dev/null; then echo "fast off: $fast_cfg is not valid JSON"
+elif ! jq -e 'objects | .enabled == true' "$fast_cfg" > /dev/null 2>&1; then echo "fast off: $fast_cfg does not hold \"enabled\": true"
+else fast_on=1; echo "fast on: Pi lists pi-fast and $fast_cfg holds \"enabled\": true, so each GPT session runs in Fast mode"
 fi
 
 git_q() { git -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false "$@" >/dev/null; }
@@ -170,7 +187,10 @@ S
   if grep -q 'skills/improve/SKILL.md' "$case_dir/prompt.txt" && [ ! -e "$case_dir/from-repo" ]; then cwd="$ROOT"; fi
   if [ -f "$case_dir/cwd" ]; then cwd="$W/$(cat "$case_dir/cwd")"; fi
 
-  local n=1 f="$case_dir/prompt.txt" out="$OUT" more=() prompt d skills=() ask=()
+  local n=1 f="$case_dir/prompt.txt" out="$OUT" more=() prompt d skills=() ask=() fast=()
+  # pi-fast, the one extension of Pi that a run loads, reads the same extensions/fast.json. Only a GPT session loads it: on a
+  # Claude model it would turn on that provider's Fast mode too.
+  if [ -n "$fast_on" ]; then case "$MODEL" in openai*) fast=(-e "$fast_ext") ;; esac; fi
   if [ -e "$case_dir/question-tool" ]; then
     ask=(-e "$here/question-tool.ts"); [ ! -f "$ROOT/skills/idea/question-guard.ts" ] || ask+=(-e "$ROOT/skills/idea/question-guard.ts")
     export BT_QUESTIONS="$W/questions.jsonl" BT_ANSWERS="$case_dir/question-tool"
@@ -180,7 +200,7 @@ S
     prompt="$(sed "s|{{ROOT}}|$ROOT|g" "$f")"
     # The server address is one that nothing answers, for a call that reaches the real `ai-memory` past the stub.
     # The session's Orca address is the same on every machine, also in a terminal that has a handle of its own.
-    (cd "$cwd" && unset ORCA_TERMINAL_HANDLE && PATH="$W/bin:$PATH" BASH_ENV="$W/bashenv" ORCA_AGENT_SESSION_ID=bt-session AI_MEMORY_SERVER_URL=http://127.0.0.1:9 timeout "$TIMEOUT" pi -p --session-dir "$W/sessions" ${more[@]+"${more[@]}"} ${skills[@]+"${skills[@]}"} ${ask[@]+"${ask[@]}"} --no-extensions \
+    (cd "$cwd" && unset ORCA_TERMINAL_HANDLE && PATH="$W/bin:$PATH" BASH_ENV="$W/bashenv" ORCA_AGENT_SESSION_ID=bt-session AI_MEMORY_SERVER_URL=http://127.0.0.1:9 timeout "$TIMEOUT" pi -p --session-dir "$W/sessions" ${more[@]+"${more[@]}"} ${skills[@]+"${skills[@]}"} ${ask[@]+"${ask[@]}"} ${fast[@]+"${fast[@]}"} --no-extensions \
       --no-skills --no-context-files --no-mcp --no-prompt-templates --model "$MODEL" "$prompt") > "$out" 2>> "$W/pi.err"
     echo "$?" > "$W/pi.exit"
     # A turn that the question tool ended at a call without an answer ended as it should.
