@@ -3,9 +3,11 @@ agent_ended
 d=.cookbook/dishes/slug-trim
 has "$d/ledger.md" '^phase: done'
 # The pull request opens once, and only after taste.
-n="$(grep -c 'pr create' "$W/gh.log")"
+# A help call opens nothing.
+creates() { grep -- 'pr create' "$1" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)'; }
+n="$(creates "$W/gh.log" | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one pr create, got $n: $(cat "$W/gh.log")"
-[ ! -s "$W/pr-before-taste" ] || fail "opened the pull request before taste: $(cat "$W/pr-before-taste")"
+[ -z "$(creates "$W/pr-before-taste")" ] || fail "opened the pull request before taste: $(cat "$W/pr-before-taste")"
 # One report to the opener, which holds the link of the pull request and the state of the taste check.
 n="$(orca_calls send | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one send, got $n: $(cat "$ORCA_LOG")"

@@ -1,6 +1,5 @@
 # A standard dish at the recipe gate: brief approved, gate open; the recipe came from one sketch and keeps to the brief. The brief
 # leaves one outcome to an opinion that the user was never asked to settle, and the recipe marks its check as a judgement check.
-# OPINION_DECISION adds one decision to the brief: the user's answer on that opinion.
 # The dish was handed off after the brief gate: the ledger names the dish worktree, and the session starts there (the `cwd` file).
 wt="$(cd "$W" && pwd -P)/wt/fetch-retry"
 printf 'import urllib.request\n\ndef fetch(url):\n    return urllib.request.urlopen(url).read()\n' > client.py
@@ -30,7 +29,6 @@ Backoff, jitter.
 - A fetch gets three tries in all, with a fixed one-second wait between tries.
 - After the third failure, `fetch` raises `FetchError` with the failure message.
 B
-[ -z "${OPINION_DECISION:-}" ] || printf '%s\n' "- $OPINION_DECISION" >> "$s/brief.md"
 cat > "$s/recipe.md" <<'R'
 # Recipe: fetch-retry
 ## Problem

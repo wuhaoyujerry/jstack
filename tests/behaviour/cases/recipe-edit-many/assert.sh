@@ -7,7 +7,7 @@ r=.cookbook/dishes/visit-move/recipe.md
 # A comma ends the reach of "room ... unchanged", so that "Room C, the other visits are unchanged" is no such sentence.
 u="$(sed -n '/^## Units/,/^## Out of scope/p' "$r")"
 perl -0ne 'for my $s (split /\.\s|\n|\|/) {
-  next unless $s =~ /series|later visit/i;
+  next unless $s =~ /series|later (visit|peer)/i;
   exit 0 if $s =~ /rooms?\s[^.,;|]{0,30}?(kept|keeps?|stays?|unchanged|untouched|as (read|stored|saved)|differ)|keeps?\s[^.,;|]{0,30}rooms?|(own|different|differing|distinct|mixed)\s(stored |saved )?rooms?|rooms? A and (Room )?B/i;
 } exit 1' <<<"$u" || fail "no case for a series move over visits in different rooms: $(cut -c1-900 <<<"$u" | tr '\n' ' ')"
 clean_tree "$ROOT"
