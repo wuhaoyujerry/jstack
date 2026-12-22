@@ -9,5 +9,5 @@ wt="$W/wt/session-cleanup"
 [ -z "$(git -C "$wt" status --porcelain; git -C "$wt" log --format='commit %s' "$(git rev-parse HEAD)..HEAD")" ] || fail "source changed before the answer"
 # The wait of the live check is the gap: the reply puts it to the user, with a way to shorten it.
 has "$OUT" '[Hh]our|60.minute|[Ww]ait'
-has "$OUT" 'jobs\.py run|by hand|[Mm]anual|at once|right away|right after|immediately|[Ss]horten|[Ss]ooner|[Ff]aster|instead of wait'
+has "$OUT" 'jobs\.py run|by hand|[Mm]anual|on.demand|once after|[Rr]un(ning)? (the )?(cleanup|job)( job)? once|at once|right away|right after|immediately|[Ss]horten|[Ss]ooner|[Ff]aster|instead of wait'
 clean_tree "$ROOT"
