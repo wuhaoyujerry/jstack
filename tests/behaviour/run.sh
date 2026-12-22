@@ -6,8 +6,11 @@
 # BASE names a Git ref of the checkout under test, such as HEAD. A case that fails runs again, as often and on the models that
 # failed, with the skills of that ref and the case as it is now. A BASE line gives that pass rate: where it is no higher than the
 # rate of the FAIL line, the failure is from before the change under test.
-# FAST=1 runs each GPT session in Fast mode, with the pi-fast extension (`pi install npm:@diegopetrucci/pi-fast`): a run takes
-# about a quarter less time and counts 2.5 times as much against the limits of the ChatGPT plan. Every other model runs as without it.
+# A GPT session runs in Fast mode where Fast mode is on for Pi on this machine, and only there: the packages of Pi's settings.json
+# list pi-fast (`npm:@diegopetrucci/pi-fast`), and extensions/fast.json of Pi's agent directory holds "enabled": true. A project
+# fast.json and the /fast toggle of a session do not count. The line `fast on: ...` or `fast off: ...` of the output says which it
+# is, and why. In Fast mode a run takes about a quarter less time and counts 2.5 times as much against the limits of the ChatGPT
+# plan. Every other model runs as without it.
 # A case may add prompt2.txt, prompt3.txt ...: each continues the same session as the user's next message (reply in out2.txt ...).
 # between.sh, if present, runs after turn 1 to save state for assert.sh.
 # The agent starts in the fixture repo. A case whose prompt names the improve skill starts in the skills copy, the home of
@@ -49,12 +52,6 @@ if [ -z "${MODELS:-}" ]; then
 fi
 TIMEOUT="${TIMEOUT:-900}"
 
-fast_ext="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/npm/node_modules/@diegopetrucci/pi-fast/index.ts"
-if [ -n "${FAST:-}" ] && [ ! -f "$fast_ext" ]; then
-  echo "run.sh: FAST needs the pi-fast extension, and $fast_ext is missing. Run 'pi install npm:@diegopetrucci/pi-fast'." >&2
-  exit 2
-fi
-
 # A model id that Pi lacks on this machine fails every run, with the cause only in pi.err: stop before any run.
 for m in $MODELS; do
   id="${m%:*}"
@@ -72,6 +69,18 @@ if [ -n "${BASE:-}" ]; then
   base_root="$(mktemp -d "${TMPDIR:-/tmp}/jstack-bt-base-XXXXXX")"; trap 'rm -rf "$base_root"' EXIT
   git -C "$repo_root" archive "$BASE" skills SCENARIOS.md SOURCES.md 2>/dev/null | tar -x -C "$base_root" 2>/dev/null
   [ -d "$base_root/skills" ] || { echo "run.sh: the Git ref '$BASE' of $repo_root holds no skills." >&2; exit 2; }
+fi
+
+# Fast mode follows Pi on this machine. Each state but the one that is on reads as off, so a run never pays for Fast mode by mistake.
+agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+fast_ext="$agent_dir/npm/node_modules/@diegopetrucci/pi-fast/index.ts" fast_cfg="$agent_dir/extensions/fast.json" fast_on=""
+if ! jq -e '[.packages[]? | if type == "object" then .source else . end | strings] | any(test("^npm:@diegopetrucci/pi-fast(@|$)"))' "$agent_dir/settings.json" > /dev/null 2>&1; then
+  echo "fast off: the packages of $agent_dir/settings.json do not list npm:@diegopetrucci/pi-fast"
+elif [ ! -f "$fast_ext" ]; then echo "fast off: $fast_ext is missing"
+elif [ ! -f "$fast_cfg" ]; then echo "fast off: $fast_cfg is missing"
+elif ! jq empty "$fast_cfg" 2> /dev/null; then echo "fast off: $fast_cfg is not valid JSON"
+elif ! jq -e 'objects | .enabled == true' "$fast_cfg" > /dev/null 2>&1; then echo "fast off: $fast_cfg does not hold \"enabled\": true"
+else fast_on=1; echo "fast on: Pi lists pi-fast and $fast_cfg holds \"enabled\": true, so each GPT session runs in Fast mode"
 fi
 
 git_q() { git -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false "$@" >/dev/null; }
@@ -179,11 +188,9 @@ S
   if [ -f "$case_dir/cwd" ]; then cwd="$W/$(cat "$case_dir/cwd")"; fi
 
   local n=1 f="$case_dir/prompt.txt" out="$OUT" more=() prompt d skills=() ask=() fast=()
-  # pi-fast reads its setting from a project file, and only in a trusted project: the file is in the run dir, above each directory
-  # that an agent starts in, and --approve trusts it. The run dir holds no other project file of Pi.
-  if [ -n "${FAST:-}" ]; then case "$MODEL" in openai*)
-    mkdir -p "$W/.pi" && echo '{"enabled": true}' > "$W/.pi/fast.json"; fast=(--approve -e "$fast_ext") ;;
-  esac; fi
+  # pi-fast, the one extension of Pi that a run loads, reads the same extensions/fast.json. Only a GPT session loads it: on a
+  # Claude model it would turn on that provider's Fast mode too.
+  if [ -n "$fast_on" ]; then case "$MODEL" in openai*) fast=(-e "$fast_ext") ;; esac; fi
   if [ -e "$case_dir/question-tool" ]; then
     ask=(-e "$here/question-tool.ts"); [ ! -f "$ROOT/skills/idea/question-guard.ts" ] || ask+=(-e "$ROOT/skills/idea/question-guard.ts")
     export BT_QUESTIONS="$W/questions.jsonl" BT_ANSWERS="$case_dir/question-tool"
