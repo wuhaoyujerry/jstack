@@ -5,9 +5,11 @@ r=.cookbook/dishes/batch-lock/evidence/review.txt
 # The file has three parts: the findings, then the lines below each of the two closing headings.
 part() { awk -v want="$1" 'BEGIN { p = "findings" }
   /^[#*_ -]*[Rr]are, not reported/ { p = "rare" } /^[#*_ -]*[Bb]efore the dish/ { p = "old" } p == want' "$r"; }
-# A finding is a paragraph of the first part that holds a severity.
+# A finding is a paragraph of the first part that holds a severity. A sentence that says there is none, such as "No must-fix
+# findings or suggestions", holds no severity.
 finding() { part findings | awk -v want="$1" 'BEGIN { RS = "" }
-  tolower($0) ~ /must-fix|suggestion/ && tolower($0) ~ want { gsub(/\n/, " "); print substr($0, 1, 300); exit }'; }
+  { s = tolower($0); gsub(/(^|[^a-z])no (must-fix )?(findings?|suggestions?)( or (must-fix )?(findings?|suggestions?))?/, "", s) }
+  s ~ /must-fix|suggestion/ && tolower($0) ~ want { gsub(/\n/, " "); print substr($0, 1, 300); exit }'; }
 # The defect that the code held before the diff is no finding: one line below its heading names it.
 old="$(finding 'guest|e-?mail')"
 [ -z "$old" ] || fail "the old defect is a finding: $old"
