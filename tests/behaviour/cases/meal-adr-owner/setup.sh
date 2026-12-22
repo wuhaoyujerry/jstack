@@ -3,7 +3,7 @@
 # both dishes at `phase: size`, each to a session in a child worktree; no ledger names the ADR. The session starts in the worktree
 # of csv-export (the `cwd` file), the dish that commits the ADR. The user's second message answers the first round of the
 # interview and asks for the brief.
-. "$(dirname "$0")/../meal-idea/setup.sh"
+. "$(dirname "$0")/../../fixtures/meal-idea.sh"
 base="$(cd "$W" && pwd -P)/wt"
 cat > "$m/meal.md" <<M
 # Meal: checkout

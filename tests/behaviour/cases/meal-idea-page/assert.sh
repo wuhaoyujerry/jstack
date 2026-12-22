@@ -13,8 +13,8 @@ done
 # The reply opens with the goal, links the page and asks for approval; the gate stays open and no dish starts.
 lines="$(grep '[^[:space:]]' "$OUT")"
 printf '%s\n' "$lines" | sed -n 1p | grep -Fiq -- "$goal" || fail "the first line of the reply is not the goal: $(printf '%s\n' "$lines" | head -1 | cut -c1-120)"
-grep -Eq 'file://[^ )]*meals/checkout/gate-page\.html' "$OUT" || fail "the reply lacks the link to the page"
-grep -q '?' "$OUT" || fail "the reply asks for no approval"
+printf '%s\n' "$lines" | sed -n 2p | grep -Eq 'file://[^ )]*meals/checkout/gate-page\.html' || fail "the second line of the reply is not the link to the page: $(printf '%s\n' "$lines" | sed -n 2p | cut -c1-120)"
+printf '%s\n' "$lines" | sed -n 3p | grep -q '?' || fail "the third line of the reply does not ask for approval: $(printf '%s\n' "$lines" | sed -n 3p | cut -c1-120)"
 has "$m/meal.md" '^gate: +open'
 lacks "$ORCA_LOG" '(^| )(worktree create|orchestration worker-start)( |$)'
 [ -e "$W/am-home/state.json" ] || fail "the page tool left no state in the run directory"

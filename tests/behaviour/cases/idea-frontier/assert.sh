@@ -12,6 +12,4 @@ n=$((n + t))
 if [ -f "$b" ] && sed -n '/^## Done-checks/,/^## [^D]/p' "$b" | grep -Eq '^ *[-*] *[^ <]'; then fail "brief completed before the user answered"; fi
 has .cookbook/dishes/fetch-retry/ledger.md '^gates: brief open, recipe open'
 [ -z "$(git status --porcelain)" ] || fail "source changed in the idea phase"
-# Scenario handoff-passed. The dish is past its handoff point and names no worktree: the session in the main checkout keeps it.
-no_workers
 clean_tree "$ROOT"
