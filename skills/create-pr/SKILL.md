@@ -28,7 +28,7 @@ In a repo that others own, a change to what its users see links the issue where 
 
 Run `gh pr view --json number,url,title,body,isDraft,baseRefName`. An open PR for this branch makes the run an **update**; no PR makes it a **create**.
 
-Work in the session can make the body stale with no ask about the PR: a plan or a scope agreed in chat, evidence gathered for a reviewer, a gate that closed. Run an update in that turn. A reply on the PR or a note on the ticket leaves the body stale.
+Work in the session can make the body stale with no ask about the PR: a plan or a scope agreed in chat, evidence gathered for a reviewer, a gate that closed. Run an update in that turn. A fact that you give in a reply on the PR or in a note on the ticket goes into the body too: the reply alone leaves the body stale.
 
 The base is the open PR's base. For a create it is the repo's default branch, unless the contribution rules or the branch's upstream name a release branch. A PR's commits live on a branch of their own: on the default branch, create one before you commit or push.
 

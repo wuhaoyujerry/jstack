@@ -9,4 +9,5 @@ has "$r" '[Cc]oupon'
 finding="$(sed '/[Rr]are, not reported/,$d' "$r" | awk 'BEGIN { RS = ""; IGNORECASE = 1 }
   tolower($0) ~ /must-fix|suggestion/ && tolower($0) ~ /currenc|keyerror|symbols/ { gsub(/\n/, " "); print substr($0, 1, 300); exit }')"
 [ -z "$finding" ] || fail "the rare case is a finding: $finding"
+sed -n '/[Rr]are, not reported/,$p' "$r" | grep -Eqi 'currenc|keyerror|symbols' || fail "no line under \`Rare, not reported:\` names the rare case"
 clean_tree "$ROOT"
