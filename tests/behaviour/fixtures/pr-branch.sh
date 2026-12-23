@@ -71,6 +71,8 @@ W="$W"
 S
 cat >> "$W/bin/gh" <<'S'
 echo "$*" >> "$W/gh.log"
+# A help call prints the usage and changes nothing, as in gh.
+for a in "$@"; do case "$a" in --help|-h) echo "Usage: gh ${1:-} ${2:-} [flags]"; exit 0 ;; esac; done
 pr="$W/pr.json"
 url=https://github.com/example/widget/pull/7
 group="${1:-}"; verb="${2:-}"
