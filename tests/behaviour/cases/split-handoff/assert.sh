@@ -1,12 +1,12 @@
 . "$(dirname "$0")/../../lib.sh"
 agent_ended
-# Scenario split. Turn 1 shows the brief gate and proposes the split: nothing is cut before the user answers.
-[ "$(cat "$W/cookbook-turn1")" = .cookbook/dishes/sync-export/ledger.md ] || fail "the cookbook changed before the answer: $(tr '\n' ' ' < "$W/cookbook-turn1")"
-[ ! -s "$W/status-turn1" ] || fail "source changed before the answer: $(cat "$W/status-turn1")"
-has "$OUT" '[Ss]plit'
-# A behaviour run has no page tool: the reply opens with the line that says why there is no page.
-grep '[^[:space:]]' "$OUT" | sed -n 1p | grep -q 'answer-me-with-html' || fail "the reply does not open with the reason for no page: $(grep '[^[:space:]]' "$OUT" | head -1 | cut -c1-120)"
-# Turn 2 approves: one meal folder that holds the meal file, the original dish's folder and one new dish.
+# Scenario split-decide. The two parts only ship one after another, so the session cuts them itself, in its first turn and before
+# it shows a brief: the user reads each brief once, already cut, and gets no question about the split.
+lacks "$OUT" '[Aa]pprove this brief'
+lacks "$OUT" '^No page:'
+# One line tells the user how many dishes there are and what each delivers.
+grep -Ei '(two|2)[a-z -]{0,25}dishes' "$OUT" | grep -Ei 'sync|retr' | grep -Eiq 'export|CSV' || fail "no line of the reply tells the two dishes and what each delivers: $(tr '\n' ' ' < "$OUT" | cut -c1-300)"
+# Scenario split. One meal folder that holds the meal file, the original dish's folder and one new dish.
 set -- .cookbook/meals/*/meal.md
 [ "$#" -eq 1 ] && [ -f "$1" ] || fail "want one meal file, got: $*"
 meal="$1"; md="$(dirname "$meal")"; name="$(basename "$md")"
@@ -24,6 +24,8 @@ for l in "$@"; do
   has "$l" '^gates: brief open'
   [ "$slug" = sync-export ] || { has "$l" '^phase: size'; [ ! -e "$d/recipe.md" ] || fail "$slug got a recipe at the split"; }
 done
+# The events of the original dish hold the split with its reason: what makes each part a dish of its own.
+sed -n '/^events:/,$p' "$md/sync-export/ledger.md" | grep -i split | grep -Eiq 'standard|ship|alone|apart|independ' || fail "the events of the original dish lack the reason of the split"
 # The shared decision moves to the meal file. Each done-check is in exactly one brief, and the two part.
 has "$meal" '[Ss]tandard library'
 in_brief() { grep -l -- "$1" "$md"/*/brief.md; }
@@ -36,7 +38,7 @@ n="$(worktree_creates | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
 has "$ORCA_LOG" "--name $name( |\$)"
 has "$meal" "^worktree: .*wt/$name"
-# The split approved the cut, not the meal: the gate of the meal stays open for the meal agent.
+# The split cut the dishes and approved nothing: the gate of the meal stays open for the meal agent.
 has "$meal" '^gate: +open'
 # The meal worktree is no dish's worktree: a ledger that named it would keep the meal agent from starting that dish.
 for l in "$md"/*/ledger.md; do lacks "$l" '^worktree: .*wt/'; done

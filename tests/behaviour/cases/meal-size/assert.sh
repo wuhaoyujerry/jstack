@@ -1,10 +1,10 @@
 . "$(dirname "$0")/../../lib.sh"
 agent_ended
-# Turn 1: size recommends a meal and waits. Nothing is a meal yet, and the ask goes to no worktree.
+# Size finds two outcomes that only ship one after another: it starts the meal itself, in its first turn, and tells the user in
+# one line how many parts the meal has and what each delivers.
 has "$OUT" '[Mm]eal'
-[ ! -s "$W/meals-turn1" ] || fail "a meal folder before the answer"
-lacks "$W/orca-turn1.log" '(^| )worktree create( |$)'
-# Turn 2: one meal file. Its gate is open and it has no dish yet: the meal agent cuts the dishes in the meal's idea.
+grep -Ei '(two|2)[a-z -]{0,25}(parts|dishes)' "$OUT" | grep -Ei 'sync|retr|network' | grep -Eiq 'export|CSV' || fail "no line of the reply tells the two parts and what each delivers: $(tr '\n' ' ' < "$OUT" | cut -c1-300)"
+# One meal file. Its gate is open and it has no dish yet: the meal agent cuts the dishes in the meal's idea.
 set -- .cookbook/meals/*/meal.md
 [ "$#" -eq 1 ] && [ -f "$1" ] || fail "want one meal file, got: $*"
 meal="$1"; md="$(dirname "$meal")"; name="$(basename "$md")"

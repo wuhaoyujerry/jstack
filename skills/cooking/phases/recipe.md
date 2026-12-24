@@ -65,7 +65,7 @@ The recipe is for agents: the user does not read it. The gate waits for the user
 - the recipe marks a judgement check, and neither the brief nor the ledger events hold the user's answer on its opinion. A decision that leaves the work behind the check to the builder, such as its wording or its design, is that answer: the check stays a judgement check;
 - a check waits more than five minutes for a clock of the system, such as a scheduled job, a refresh interval or a log that lags. Recommend the fastest way to shorten the wait: a schedule moved forward, or a direct read of the state;
 - a unit failed twice and saute returned here;
-- the split test recommends a split.
+- the split test finds a critical split (`size.md`, step 3).
 
 On a gap, show the gap and your recommendation, not the recipe, and wait for the answer. With no gap the gate **auto-passes**: write `recipe gate auto-passed` and the reason in the ledger events, and tell the user in one line. On either passage, record the gate's date and copy the units into the ledger.
 
