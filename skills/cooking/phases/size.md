@@ -30,8 +30,16 @@ Each gate answers signals again: the brief gate Shape and Risk, the recipe gate 
 
 Size answers how hard the work is. A **split** into several dishes answers how much of it there is.
 
-At each gate, and when the user says the dish is too big, sort the brief's done-checks into **parts**. A part can be built, tasted and shipped without the others, or after another has shipped; done-checks that share a unit are one part. The dish holds several dishes when two or more parts would each be standard or large as a dish of its own (step 1).
+Before you show a gate, and when the user says the dish is too big, sort the brief's done-checks into **parts**. A part can be built, tasted and shipped without the others, or after another has shipped; done-checks that share a unit are one part. The dish holds several dishes when two or more parts would each be standard or large as a dish of its own (step 1). A part that would be trivial joins one of them.
 
-When it does, show the dishes you would cut, each with its done-checks, and recommend the split. A part that would be trivial joins one of them. The user decides; record the answer in the ledger events. A no stands until the parts change. On a yes, follow step 1 of [`../meal.md`](../meal.md). When it does not, write the result of the test to the ledger events and say nothing of it to the user.
+When it does, the split is yours to decide. Cut the dishes by step 1 of [`../meal.md`](../meal.md), record the split and its reason in the ledger events, and tell the user in one line of the message that ends your turn: `Split into <n> dishes: <dish> (<what it delivers>), ...`. An objection of the user, at any time, undoes or changes the split, and a no stands until the parts change. When the dish stays one dish, write the result of the test to the ledger events and say nothing of it to the user.
 
-Run the same test at the end of step 1, with the outcomes that the ask names in place of the done-checks. There, show each part in one line and recommend a **meal**; an ask that the user calls a meal is the yes.
+Ask before you cut only when the split is **critical**:
+
+- it changes what the user gets, or drops or postpones a part of the ask;
+- a part would be live for real users in a half-finished or inconsistent state until a later part ships;
+- the split itself needs a step that cannot be undone.
+
+Parts that ship one after another are not critical: every split does that. For a critical split, show the dishes you would cut, each with what it delivers, and what makes it critical. Cut nothing before the answer; record the answer in the ledger events.
+
+Run the same test at the end of step 1, with the outcomes that the ask names in place of the done-checks. There the split is a **meal**, and its line reads `A meal of <n> parts: <part> (<what it delivers>), ...`. An ask that the user calls a meal is one too.

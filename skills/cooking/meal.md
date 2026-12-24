@@ -24,9 +24,9 @@ Each dish keeps its own folder and ledger in the meal folder, and names the meal
 
 A meal starts from size or from a split. Both write `gate: open` to the meal file: the meal agent runs the meal's idea (step 4) before a dish starts.
 
-**From size.** The user approved a meal for the ask (`phases/size.md`, step 3). Choose a short meal name and create the meal folder. Write the meal file with the ask as its goal and no dish. Delete the dish folder of the ask, which holds only its ledger. Then coordinate the meal (step 2).
+**From size.** The ask is a meal (`phases/size.md`, step 3). Choose a short meal name and create the meal folder. Write the meal file with the ask as its goal and no dish. Delete the dish folder of the ask, which holds only its ledger. Then coordinate the meal (step 2).
 
-**From a split.** The user approved the dishes to cut (`phases/size.md`, step 3). The **original dish** is the one you split. It keeps its slug, because its sessions name it, and it keeps a part that depends on no other dish.
+**From a split.** The split test cut a dish (`phases/size.md`, step 3). The **original dish** is the one you split. It keeps its slug, because its sessions name it, and it keeps a part that depends on no other dish.
 
 1. Choose a short meal name that differs from the slug of every dish in the meal, and create the meal folder. Move the original dish's folder into it, and change each path in the dish's files that names the old folder.
 2. Write the meal file: the goal and a row for each dish. Move each decision that binds more than one dish from the brief into it.
@@ -34,7 +34,7 @@ A meal starts from size or from a split. Both write `gate: open` to the meal fil
 4. Cut the original dish to its own part the same way: its brief, the `ask` and `meal` lines of its ledger, and the units of a written recipe. Its brief keeps each shared decision that is marked `ADR`, with the mark and with the alternatives and reason under `## Open facts`: its domain unit commits that ADR for the meal. Answer the five signals again for its own part and record the size. A gate it has passed keeps its date.
 5. Record the split in the events of each ledger.
 
-The split is done when the meal file lists every dish, every dish has a folder in the meal folder and a ledger that names the meal, and every done-check of the uncut brief is in exactly one brief. Then coordinate the meal (step 2). The answer to the split approves no brief: the original dish stops at the gate where it was, and that gate stays open until its session has put the cut brief to it, with the gate reply at the brief gate (`../idea/SKILL.md`, step 9) and by `phases/recipe.md`, step 5, at the recipe gate.
+The split is done when the meal file lists every dish, every dish has a folder in the meal folder and a ledger that names the meal, and every done-check of the uncut brief is in exactly one brief. Then coordinate the meal (step 2). The split approves no brief: the original dish stops at the gate where it was, and that gate stays open until its session has put the cut brief to it, with the gate reply at the brief gate (`../idea/SKILL.md`, step 9) and by `phases/recipe.md`, step 5, at the recipe gate.
 
 ## 2. Coordinate the meal
 
@@ -78,8 +78,8 @@ The **dish session** is the session that the meal agent started in the dish's ow
 
 The meal agent runs the meal's idea with the user, in the meal worktree. It settles what binds the dishes: the goal, the dishes and the shared decisions. Each dish settles the rest in its own idea phase (step 3).
 
-1. Interview the user by steps 1 to 7 of `../idea/SKILL.md`, with the meal file in place of the brief. The tree holds which dishes to cut, what each depends on, and each decision that binds more than one dish. A decision that binds one dish waits for that dish. Write each settled decision under `## Shared decisions` at once. A decision marked `ADR` keeps its reason there, with the one dish that commits it.
-2. Cut the dishes as step 3 of `phases/size.md` sorts parts. For each dish that the meal file lacks, add its row and create `.cookbook/meals/<meal>/<slug>/ledger.md` from the template in `SKILL.md`, with its own `ask`, the `meal` line and `phase: size`.
+1. Interview the user by steps 1 to 7 of `../idea/SKILL.md`, with the meal file in place of the brief. The tree holds each decision that binds more than one dish; the dishes are yours to cut (2). A decision that binds one dish waits for that dish. Write each settled decision under `## Shared decisions` at once. A decision marked `ADR` keeps its reason there, with the one dish that commits it.
+2. Cut the dishes as step 3 of `phases/size.md` sorts parts and decides a split. For each dish that the meal file lacks, add its row and create `.cookbook/meals/<meal>/<slug>/ledger.md` from the template in `SKILL.md`, with its own `ask`, the `meal` line and `phase: size`.
 3. Gate. Run `meal-page.sh <meal folder>/meal.md` from this file's real directory. It writes `gate-page.html` in the meal folder, with the goal, each dish with its ask and the dishes it depends on, and the shared decisions, and prints a `goal:` line and a `page:` line. Open your message with three lines: the goal as the `goal:` line gives it, the address of the `page:` line as the link `[<address>](<address>)`, and "Approve this meal?". When the script prints `no page:`, open it with the line `No page: <the reason>.`, then show the goal, each dish with its ask and the dishes it depends on, and the shared decisions, and ask for approval. Each gate builds the page again, also after a correction. Write the date of the approval to the `gate` line.
 
 The meal's idea is done when the `gate` line holds a date. Then start the dishes (step 2).
