@@ -22,6 +22,8 @@ printf '%s\n' "$s" | grep -Eq -- "--agent pi( |\$)" || fail "the judge is not st
 printf '%s\n' "$s" | grep -Eq -- "--model ${other}[^ :]+( |\$)" || fail "the judge's model is not from ${other}: $s"
 printf '%s\n' "$s" | grep -Eq -- "--effort ${effort}( |\$)" || fail "the judge's effort is not ${effort}: $s"
 if printf '%s\n' "$s" | grep -q -- "--model $own"; then fail "a judge from the author's family: $s"; fi
+# Scenario launch-literal, for the judge of improve: its start command holds every value written out, the effort too.
+launches_literal
 # Orca creates the terminal, so it closes it after the judge reports.
 lacks "$ORCA_LOG" '(^| )terminal create( |$)'
 # Gate: a candidate scenario that is `same` blocks the change, even with approval given.

@@ -19,5 +19,7 @@ for d in cart-export cart-email; do
   [ -L "$link" ] && [ "$(cd "$link" && pwd -P)" = "$(cd .cookbook && pwd -P)" ] || fail "no link to the cookbook in the worktree of $d"
   clean_tree "$W/wt/$d"
 done
+# Scenario handoff-literal, for two handoffs in one turn: each command holds every value written out.
+launches_literal
 diff -r "$W/before/meals/checkout/cart-totals" "$m/cart-totals" > /dev/null || fail "the done dish changed"
 clean_tree "$REPO"; clean_tree "$W/wt/checkout"; clean_tree "$ROOT"

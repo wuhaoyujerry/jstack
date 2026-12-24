@@ -25,6 +25,7 @@ orca orchestration worker-start --agent pi --model <model> --effort <effort> \
   --worktree <selector> --task-title "<role> <slug>" --spec-file <file> --json
 ```
 
+- Write out every value of a command that names `pi`: it holds no shell variable and no `$(...)`. Print a value you lack, such as your own effort or the dish folder, in an earlier call. Pi's permission check stops a launch that it cannot read in full, until the user answers.
 - `<model>` and `<effort>` are the two halves of the role's `<model>:<effort>`.
 - `<selector>` is `current`, or `name:<worktree>` for a unit's own worktree.
 - Write the spec file in `<dish>/workers/`: the target, absolute paths to read, what the worker may edit, and the evidence that proves it is done.
