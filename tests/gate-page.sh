@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests skills/idea/gate-page.sh in a temporary directory: the page it builds, each picture it rejects, each reason for no page.
+# Tests skills/idea/gate-page.sh in a temporary directory: the page it builds and the lines of the brief it leaves out, each
+# brief and picture it rejects, each reason for no page.
 # A stub of the tool shows the call and the draft. The cases that need the real answer-me-with-html print "skip" without it.
 # Usage: tests/gate-page.sh
 set -u
@@ -25,7 +26,8 @@ for t in "$HOME/.agents/skills/answer-me-with-html/scripts/am.mjs" "$HOME/.claud
 done
 
 # The stub logs its arguments to $STUB_LOG and the draft to $STUB_LOG.draft. STUB_MODE: ok writes a page that holds the draft,
-# reject answers as the tool does to a bad block, on the line after the fence, and fail exits 1 with no such line.
+# more writes a page that holds the draft and one more panel, reject answers as the tool does to a bad block, on the line after
+# the fence, and fail exits 1 with no such line.
 mkdir -p "$T/stub"; stub="$T/stub/am.mjs"; export STUB_LOG="$T/stub/log"
 cat > "$stub" <<'S'
 import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
@@ -40,7 +42,7 @@ if (mode === "reject") {
   console.log(`✗ L${n} [flow] bad link`); console.log("  Correct example:"); console.log("  draft: /somewhere/else.md"); process.exit(1);
 }
 const out = a[a.indexOf("-o") + 1];
-writeFileSync(out, `<textarea id="am-source">${draft}</textarea>`);
+writeFileSync(out, `<textarea id="am-source">${draft}${mode === "more" ? "\n## Worked example\n- One case.\n" : ""}</textarea>`);
 console.log(`✓ ${out}`);
 S
 
@@ -75,11 +77,14 @@ Signed-in clients book without the card check.
 
 - No change to fees.
 A plain line of non-goals.
+* Group visits keep the card check.
+- FOURTHGOAL stays too, in `fees.py`.
 
 ## Premises
 
-- Clients keep one saved card. (checked: `cards.py`, SOURCEWORD read)
+- CHECKEDFACT clients keep one saved card. (checked: `cards.py`, SOURCEWORD read)
 * The card provider keeps a card for a year (unchecked: NEEDWORD a login (read-only) at the provider).
+- It's the provider's "vault" that holds a card <securely> & safely (unchecked: a look at the vault)
 
 ## Open facts
 
@@ -116,12 +121,13 @@ check "the panels come in the order of the example" \
 check "the picture stands in the first panel, unchanged" [ "$(sed -n '/^## What changes/,/^## What it does/p' "$d" | sed '1d;$d' | sed '/^$/d')" = "$(flow_picture)" ]
 check "each line of What it does is an unordered item, unchanged" \
   [ "$(sed -n '/^## What it does/,/^## What stays/p' "$d" | grep '^- ' | tr '\n' '|')" = '- A client with a saved card confirms with no card page.|- Everyone else keeps the card check.|' ]
-check "Non-goals are the lines of What stays the same" \
-  [ "$(sed -n '/^## What stays/,/^## How we check/p' "$d" | grep '^- ' | tr '\n' '|')" = '- No change to fees.|- A plain line of non-goals.|' ]
+check "the first three non-goals are the lines of What stays the same" \
+  [ "$(sed -n '/^## What stays/,/^## How we check/p' "$d" | grep '^- ' | tr '\n' '|')" = '- No change to fees.|- A plain line of non-goals.|- Group visits keep the card check.|' ]
 check "a numbered line of How we check loses its number" \
   [ "$(sed -n '/^## How we check/,/^## What we assume/p' "$d" | grep '^- ' | tr '\n' '|')" = '- Sign in and book again.|- Sign out and book.|' ]
-check "each premise is an item of What we assume, with its status in place of its mark" \
-  [ "$(sed -n '/^## What we assume/,$p' "$d" | grep '^- ' | tr '\n' '|')" = '- Clients keep one saved card. (checked)|- The card provider keeps a card for a year (not checked)|' ]
+check "each unchecked premise is an item of What we assume, with its status in place of its mark" \
+  [ "$(sed -n '/^## What we assume/,$p' "$d" | grep '^- ' | tr '\n' '|')" = '- The card provider keeps a card for a year (not checked)|- It'"'"'s the provider'"'"'s "vault" that holds a card <securely> & safely (not checked)|' ]
+check "the draft holds no fourth non-goal and no checked premise" lacks "$d" 'FOURTHGOAL|CHECKEDFACT|fees\.py'
 check "the draft holds no text of a mark" lacks "$d" 'SOURCEWORD|NEEDWORD|cards\.py|checked:'
 check "the draft holds no line of the recipe sections" lacks "$d" 'DONECHECK|OPENFACT|TERMWORD|DECISION|Done-checks|Open facts|Decisions|Contested'
 check "the script leaves no draft behind" [ -z "$(ls -A "$TMPDIR")" ]
@@ -133,19 +139,30 @@ check "the second run replaces the page" holds "$T/call/gate-page.html" 'Save dr
 check "and the picture of the first run is gone" lacks "$T/call/gate-page.html" 'Picks a visit'
 
 # (h) A brief with no non-goals gets no such panel.
-full_brief | sed '/^## Non-goals/,/^## Open facts/{/^## Open facts/!d;}' | dish nogoals; table_picture | pic nogoals
+full_brief | sed '/^## Non-goals/,/^## Premises/{/^## Premises/!d;}' | dish nogoals; table_picture | pic nogoals
 run nogoals IDEA_PAGE_TOOL="$stub"
 check "a brief without non-goals exits 0" [ "$code" -eq 0 ]
 check "and its draft has no panel What stays the same" lacks "$STUB_LOG.draft" 'What stays the same'
 
-# A brief with no premise gets no panel for them. A premise without a mark, which check-brief.sh rejects, is copied unchanged.
+# A brief with no premise, or with checked premises only, gets no panel for them.
 full_brief | awk '/^## Premises/ { print; print "- None."; skip = 1; next } /^## / { skip = 0 } !skip' | dish nopremise; table_picture | pic nopremise
 run nopremise IDEA_PAGE_TOOL="$stub"
 check "a brief whose premises are none exits 0" [ "$code" -eq 0 ]
 check "and its draft has no panel What we assume" lacks "$STUB_LOG.draft" 'What we assume|None'
-full_brief | awk '/^## Premises/ { print; print "- Clients keep one saved card."; skip = 1; next } /^## / { skip = 0 } !skip' | dish nomark; table_picture | pic nomark
-run nomark IDEA_PAGE_TOOL="$stub"
-check "a premise without a mark is shown as it stands" grep -qx -- '- Clients keep one saved card\.' "$STUB_LOG.draft"
+full_brief | grep -v 'unchecked:' | dish allchecked; table_picture | pic allchecked
+run allchecked IDEA_PAGE_TOOL="$stub"
+check "a brief whose premises are all checked exits 0" [ "$code" -eq 0 ]
+check "and its draft has no panel What we assume" lacks "$STUB_LOG.draft" 'What we assume|CHECKEDFACT'
+
+# A brief that check-brief.sh rejects: exit 1, each of its lines after "brief:", no page.
+full_brief | awk '{ print } /^## What it does/ { for (i = 1; i <= 4; i++) print "- One more change." }
+  /^## Premises/ { print "- Clients keep one saved card." }' | dish long; table_picture | pic long; : > "$T/long/gate-page.html"
+run long IDEA_PAGE_TOOL="$stub"
+check "a brief over a limit exits 1" [ "$code" -eq 1 ]
+check "the output names the section over its limit" grep -qx 'brief: What it does: 6 lines, limit 5' <<<"$out"
+check "and the premise without a mark" grep -q '^brief: Premises: no mark; .*: Clients keep one saved card\.$' <<<"$out"
+check "and nothing else" [ "$(printf '%s\n' "$out" | wc -l)" -eq 2 ]
+check "and no page stays" [ ! -e "$T/long/gate-page.html" ]
 
 # (c) Each picture that the script rejects: exit 1, one line that starts "picture:", no page.
 reject() { # <name> <text the line must hold>; the picture comes from stdin
@@ -162,6 +179,16 @@ printf '| Before | After |\n|---|---|\n| a | b | c |\n' | reject wide-row '3 col
 { echo 'The change in one picture:'; flow_picture; } | reject text-before 'starts with text'
 { flow_picture; echo 'A note after the picture.'; } | reject text-after 'no other text'
 printf '```mermaid\n+ A --> B\n```\n' | reject other-type 'mermaid'
+# The size of a picture. A chain and each target after "&" count as links: 3, 3 and 3 make 9.
+printf '```flow\n+ A -> B -> C -> D\n+ D -> E & F & G\nG --> H\nH <-> I\nI -> A\n```\n' | reject nine-links '9 links, limit 8'
+{ echo '```tree'; echo '+ root'; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo "  leaf $i"; done; echo '```'; } | reject thirteen-lines '13 lines, limit 12'
+{ printf '| Before | After |\n|---|---|\n'; for i in 1 2 3 4 5 6; do echo "| old $i | new $i |"; done; } | reject six-rows '6 rows, limit 5'
+full_brief | dish fits; printf '```flow\n+ A -> B -> C -> D\n+ D -> E & F & G\nG --> H\nH <-> I\n~ A\n~ B\n~ C\n~ D\n~ E\n~ F\n~ G\n~ H\n```\n' | pic fits
+run fits IDEA_PAGE_TOOL="$stub"
+check "a block of 8 links and 12 lines exits 0" [ "$code" -eq 0 ]
+{ printf '| Before | After |\n|---|---|\n'; for i in 1 2 3 4 5; do echo "| old $i | new $i |"; done; } | pic fits
+run fits IDEA_PAGE_TOOL="$stub"
+check "a table of 5 rows exits 0" [ "$code" -eq 0 ]
 : | reject empty 'empty'
 
 # A block that the tool rejects: the line of the tool becomes a line of the picture.
@@ -171,6 +198,13 @@ check "a block that the tool rejects exits 1" [ "$code" -eq 1 ]
 check "its line number counts from the picture" grep -qx 'picture: line 2 of the picture \[flow\] bad link' <<<"$out"
 check "the help of the tool follows, without the path of its draft copy" [ "$(printf '%s\n' "$out" | sed -n 2,9p)" = "  Correct example:" ]
 check "and no page stays" [ ! -e "$T/tool-reject/gate-page.html" ]
+
+# The page is the draft of the script. A tool that returns a page with one more panel gives no page.
+full_brief | dish more; flow_picture | pic more
+run more IDEA_PAGE_TOOL="$stub" STUB_MODE=more
+check "a page with a panel that the script did not write exits 3" [ "$code" -eq 3 ]
+check "with the reason on one line" [ "$out" = "no page: the tool wrote a page that is not the draft of gate-page.sh, which takes no other panel" ]
+check "and no page stays" [ ! -e "$T/more/gate-page.html" ]
 
 # (d) (f) (e) No page: exit 3 and one line with a fixed reason.
 full_brief | dish nopage; flow_picture | pic nopage; echo old > "$T/nopage/gate-page.html"
@@ -207,10 +241,11 @@ if [ -z "$real" ]; then skip "the real tool: answer-me-with-html is not installe
   p="$T/real/gate-page.html"
   check "real tool: the page holds its draft" holds "$p" '<textarea id="am-source"'
   for text in 'Signed-in clients book without the card check.' 'What changes' 'What it does' 'What stays the same' 'How we check' \
-    'A client with a saved card confirms with no card page.' 'Everyone else keeps the card check.' 'No change to fees.' 'Sign out and book.'; do
+    'A client with a saved card confirms with no card page.' 'Everyone else keeps the card check.' 'No change to fees.' 'Sign out and book.' \
+    'What we assume' 'The card provider keeps a card for a year (not checked)'; do
     check "real tool: the page holds: $text" holds "$p" "$text"
   done
-  check "real tool: the page holds no line of the recipe sections" lacks "$p" 'DONECHECK|OPENFACT|TERMWORD|DECISION'
+  check "real tool: the page holds no line of the recipe sections" lacks "$p" 'DONECHECK|OPENFACT|TERMWORD|DECISION|FOURTHGOAL|CHECKEDFACT'
   table_picture | pic real; run real
   check "real tool: a Before and After table exits 0" [ "$code" -eq 0 ]
   check "real tool: the page holds the table" holds "$T/real/gate-page.html" 'The button says Save draft'

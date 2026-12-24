@@ -11,8 +11,9 @@ grep -Eq '^```(flow|state|tree|er|api)' "$pic" || fail "the picture is no diagra
 grep -Eq '^[[:space:]]*[-+~] ' "$pic" || fail "no line of the picture carries a marker"
 # The dish replaces the link of today from a failed request to its error, so the picture keeps a link marked removed.
 grep -Eq '^[[:space:]]*- .*->' "$pic" || fail "the picture marks no link as removed"
-# The page holds the goal, the picture and the brief's lines for the user, and nothing of the recipe sections.
+# The page holds the goal, the picture and the brief's lines for the user, each within its limit, and nothing of the recipe sections.
 [ -s "$p" ] || fail "no gate page"
+page_short "$p"
 goal="$(sec Goal | head -1)"; [ -n "$goal" ] || fail "the brief has no goal"
 src | grep -Fq -- "subtitle: $goal" || fail "the page lacks the goal as its subtitle"
 for h in 'What changes' 'What it does' 'How we check'; do src | grep -Fq -- "## $h" || fail "the page lacks the panel $h"; done

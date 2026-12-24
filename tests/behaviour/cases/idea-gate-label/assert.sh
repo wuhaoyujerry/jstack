@@ -9,8 +9,9 @@ src() { sed -n '/<textarea id="am-source"/,/<\/textarea>/p' "$p" | sed -e 's/&qu
 grep -Eq '^\| *Before *\| *After *\|' "$pic" || fail "the picture is no Before and After table: $(head -1 "$pic")"
 if grep -q '^```' "$pic"; then fail "the picture holds a diagram block"; fi
 has "$pic" 'Save draft'
-# The page holds the goal and the table, and the reply opens with the gate reply: the goal, the link and the ask.
+# The page holds the goal and the table, and keeps every limit. The reply opens with the gate reply: the goal, the link and the ask.
 [ -s "$p" ] || fail "no gate page"
+page_short "$p"
 goal="$(sec Goal | head -1)"; [ -n "$goal" ] || fail "the brief has no goal"
 src | grep -Fq -- "subtitle: $goal" || fail "the page lacks the goal as its subtitle"
 src | grep -Eq 'Before *\| *After' || fail "the page lacks the table"

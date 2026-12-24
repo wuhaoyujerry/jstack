@@ -12,8 +12,10 @@ if grep -Eq '^[[:space:]]*\|' "$pic"; then fail "the picture holds a table"; fi
 # The fixes are marked on that path: the trip to the settings screen is a removed step, and a drag carries a marker.
 grep -Eiq '^[[:space:]]*- .*settings' "$pic" || fail "the picture marks no step to the settings screen as removed"
 grep -E '^[[:space:]]*[-+~] ' "$pic" | grep -Eiq 'drag|scroll' || fail "no marked step of the picture is a drag"
-# The page holds the goal and the picture, and the reply opens with the gate reply: the goal, the link and the ask.
+# The page holds the goal and the picture, and keeps every limit: five fixes on one path fit in a flow of 8 links. The reply
+# opens with the gate reply: the goal, the link and the ask.
 [ -s "$p" ] || fail "no gate page"
+page_short "$p"
 goal="$(sec Goal | head -1)"; [ -n "$goal" ] || fail "the brief has no goal"
 src | grep -Fq -- "subtitle: $goal" || fail "the page lacks the goal as its subtitle"
 src | grep -q '^```flow' || fail "the page lacks the flow"

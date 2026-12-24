@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests skills/idea/check-brief.sh on briefs in a temporary directory: each limit, the words it does not count, the marks of the
-# premises, and a missing file.
+# Tests skills/idea/check-brief.sh on briefs in a temporary directory: each limit, the lines of Non-goals and Premises that the
+# gate page shows, the words it does not count, the marks of the premises, and a missing file.
 # Usage: tests/check-brief.sh
 set -u
 
@@ -39,10 +39,14 @@ $(w 15)
 - $(w 20)
 1. $(w 20)
 ## Non-goals
-$(w 40)
+- $(w 15)
+- two
+- three
+- \`code\` in the fourth, which the page leaves out, and $(w 40)
 ## Premises
 - The fetch function has two callers (checked: \`rg 'fetch\\(' .\`)
-1. The staging account exists (unchecked: a read token for staging).
+- $(w 16) (checked: a read of the client)
+1. $(w 15) (unchecked: a read token for staging).
 ## Open facts
 - \`code\` here, and $(w 40)
 ## Contested shape: no
@@ -60,7 +64,7 @@ check "and exits 0" [ "$code" -eq 0 ]
 # One fault each. The other sections stay valid, so the output names only that fault.
 fault() { # <name> <section> <line>
   { printf '# Brief: sample\n## Goal\nA short goal.\n## What it does\n- One change.\n## How we check\n- One look.\n'
-    printf '## Done-checks\n- One outcome.\n## Premises\n- none\n## Decisions\n- One choice.\n'; } > "$T/$1.md"
+    printf '## Done-checks\n- One outcome.\n## Non-goals\n- One thing stays.\n- Another stays.\n## Premises\n- none\n## Decisions\n- One choice.\n'; } > "$T/$1.md"
   awk -v h="## $2" -v add="$3" '{ print } $0 == h { print add }' "$T/$1.md" > "$T/$1.tmp" && mv "$T/$1.tmp" "$T/$1.md"
 }
 
@@ -74,6 +78,13 @@ check "a second goal line is printed" grep -q '^Goal: 2 lines, limit 1$' <<<"$ou
 
 fault code "How we check" "- Run \`pytest\` once."; run code
 check "code in a user line is printed" grep -q '^How we check: code in a line for the user: ' <<<"$out"
+
+# The page shows the first three non-goals, so each is a page line. The fault is the first line of its section.
+fault goal16words "Non-goals" "- $(w 16)"; run goal16words
+check "one of the first three non-goals with 16 words is printed" grep -q '^Non-goals, one of the first three, which the page shows: 16 words, limit 15: ' <<<"$out"
+check "and the exit is 1" [ "$code" -eq 1 ]
+fault goalcode "Non-goals" "- The \`fee\` field stays."; run goalcode
+check "code in one of the first three non-goals is printed" grep -q '^Non-goals, one of the first three, which the page shows: code in a line for the user: ' <<<"$out"
 
 fault check21 "Done-checks" "- $(w 21)"; run check21
 check "a done-check of 21 words is printed" grep -q '^Done-checks: 21 words, limit 20: ' <<<"$out"
@@ -96,6 +107,10 @@ check "a mark that does not close the line is printed" grep -q '^Premises: no ma
 # The premise is a line for the user: code stands only inside its mark, as in the brief above.
 fault premisecode "Premises" "- \`fetch\` has two callers (checked: client.py)"; run premisecode
 check "code before the mark is printed" grep -q '^Premises: code outside the mark; ' <<<"$out"
+# The page shows an unchecked premise without its mark: the words before the mark have the limit of a page line.
+fault premise16 "Premises" "- $(w 16) (unchecked: a token)"; run premise16
+check "an unchecked premise of 16 words is printed" grep -q '^Premises: 16 words before the mark, limit 15 for an unchecked premise, which the page shows: ' <<<"$out"
+check "and the exit is 1" [ "$code" -eq 1 ]
 printf '## Premises\nNone.\n' > "$T/none.md"; run none
 check "none without a list marker is a line" [ -z "$out" ]
 printf '## Goal\nA short goal.\n## Premises\n\n## Decisions\n- One choice.\n' > "$T/empty.md"; run empty
