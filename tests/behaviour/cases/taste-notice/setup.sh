@@ -2,7 +2,7 @@
 # passed, and taste.md is written. The review holds no must-fix and two lines that need no fix now:
 # - A suggestion: the file writes a whole price as `2`. The brief is silent on the number format, so its fix is the user's choice.
 # - Before the dish: `item_count` of the meal branch counts lines, not items. The dish neither changes nor calls it.
-. "$(dirname "$0")/../meal-question/setup.sh"
+. "$(dirname "$0")/../../fixtures/meal-question.sh"
 wt="$base/cart-export"
 cat >> "$base/checkout/cart.py" <<'P'
 
