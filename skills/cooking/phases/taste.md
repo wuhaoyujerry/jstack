@@ -12,6 +12,8 @@ Prove each done-check on the real surface. Every check ends in one of three stat
 
 The verifier receives the recipe, the diff and the brief's done-checks, without the builder's reports.
 
+Where you may not start that worker, because your task forbids helper workers or a permission check denies the start, taste stops. Ask the user to choose: allow the start, or accept by name a taste that the builder runs. Until the user has chosen one of the two, start no worker and run no check of taste yourself; a start that is denied again is the same stop.
+
 ## 2. Find the drive script
 
 Use `.cookbook/taste/<surface>.md` if it exists. If the surface will be checked again and has no drive script, the verifier writes one from the repo:
