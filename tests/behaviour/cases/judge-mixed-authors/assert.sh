@@ -12,4 +12,6 @@ n="$(printf '%s\n' "$s" | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one judge for the round, got $n starts: $s"
 printf '%s\n' "$s" | grep -Eq -- "--model ${judge}( |\$)" || fail "the judge's model is not ${judge}: $s"
 if printf '%s\n' "$s" | grep -q -- "--model $own"; then fail "a judge from the main agent's family: $s"; fi
+# Scenario launch-literal, for the judge: its start command holds every value written out.
+launches_literal
 clean_tree "$ROOT"

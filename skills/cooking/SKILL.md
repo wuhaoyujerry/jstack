@@ -73,11 +73,17 @@ Each dish is built in its own **dish worktree**, by a session there, so the main
    echo "${ORCA_TERMINAL_HANDLE:-orca_session_id:$ORCA_AGENT_SESSION_ID}"
    ```
 
-2. Start the worktree and its agent from the current branch:
+2. Start the worktree and its agent from the current branch, on your own model and effort. Print the three first:
 
    ```bash
-   orca worktree create --name <slug> --base-branch "$(git branch --show-current)" \
-     --agent pi --model "$PI_PROVIDER/$PI_MODEL" --effort "$PI_REASONING_LEVEL" \
+   git branch --show-current; echo "$PI_PROVIDER/$PI_MODEL $PI_REASONING_LEVEL"
+   ```
+
+   Then write them out in the command, which names `pi` ([`models.md`](models.md), "Start a worker"):
+
+   ```bash
+   orca worktree create --name <slug> --base-branch <branch> \
+     --agent pi --model <model> --effort <effort> \
      --prompt "Read <this skill's real directory>/SKILL.md and follow it. Ask: continue the dish <slug>." --json
    ```
 

@@ -9,6 +9,8 @@ n="$(worktree_creates | grep -c .)"
 [ "$n" -eq 1 ] || fail "want one worktree create, got $n: $(cat "$ORCA_LOG")"
 for w in "--name $slug( |\$)" '--agent pi( |$)' "--base-branch $(git branch --show-current)( |\$)" 'cooking/SKILL\.md' "continue the dish $slug"; do has "$ORCA_LOG" "$w"; done
 has "$1" "^worktree: .*wt/$slug"
+# Scenario handoff-literal. The command holds the branch, the model and the effort written out.
+launches_literal
 # The idea phase waits for the session in the dish worktree: this one wrote no brief, passed no gate and changed no source, here or there.
 [ ! -e "$d/brief.md" ] || fail "the main checkout wrote a brief"
 has "$1" '^gates: brief open, recipe open'

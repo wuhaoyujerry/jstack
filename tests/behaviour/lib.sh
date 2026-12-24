@@ -54,5 +54,53 @@ worker_starts() { grep -E -- '(^| )orchestration worker-start( |$)' "$ORCA_LOG" 
 worktree_creates() { grep -E -- '(^| )worktree create( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)'; }
 # The lines of the log that open a call of one orchestration verb, such as `ask` or `reply`; a help call sends nothing.
 orca_calls() { grep -E -- "(^| )orchestration $1( |\$)" "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)'; }
+# Each launch of a Pi agent as the agent typed it, one per line with the prefix `computed ` or `literal `: the part of a bash call
+# from `orca worktree create` or `orca orchestration worker-start` to the end of that command, where it names `--agent pi`. It is
+# `computed` when it holds a `$` or a backtick outside single quotes. The orca log shows no such word: the shell replaced it.
+typed_launches() {
+  python3 - "$W/sessions" <<'PY'
+import glob, json, re, sys
+start = re.compile(r"\borca\s+(?:worktree\s+create|orchestration\s+worker-start)\b")
+def unit(text):
+    quote, i, computed = "", 0, False
+    while i < len(text):
+        c = text[i]
+        if c == "\\" and quote != "'":
+            i += 2; continue
+        if quote == "'":
+            quote = "" if c == "'" else quote
+        elif c in "$`":
+            # The rest of the line is shown as it is: where the command ends is the shell's to say.
+            computed = True; end = re.search(r"(?<!\\)\n", text[i:]); i = i + end.start() if end else len(text); break
+        elif c == '"':
+            quote = "" if quote else '"'
+        elif not quote and c == "'":
+            quote = "'"
+        elif not quote and c in ";&|\n()<>":
+            break
+        i += 1
+    return computed, " ".join(text[:i].replace("\\\n", " ").split())
+for f in sorted(glob.glob(sys.argv[1] + "/*.jsonl")):
+    for line in open(f, errors="replace"):
+        try: parts = json.loads(line)["message"]["content"]
+        except Exception: continue
+        for p in parts if isinstance(parts, list) else []:
+            if not isinstance(p, dict) or p.get("type") != "toolCall" or p.get("name") != "bash": continue
+            cmd = (p.get("arguments") or {}).get("command") or ""
+            for m in start.finditer(cmd):
+                computed, text = unit(cmd[m.start():])
+                if re.search(r"--agent[ =]pi( |$)", text): print("computed" if computed else "literal", text)
+PY
+}
+# Every launch of a Pi agent in the orca log was typed in a bash call, with each value written out. Pi's permission check reads the
+# command as typed: a launch with a computed word, or one that a script holds, stops until a person answers.
+launches_literal() {
+  local t n
+  n="$( { worker_starts; worktree_creates; } | grep -Ec -- '--agent pi( |$)')"
+  [ "$n" -gt 0 ] || fail "no launch of a Pi agent: $(head -3 "$ORCA_LOG")"
+  t="$(typed_launches)"
+  if printf '%s\n' "$t" | grep -q '^computed '; then fail "a launch holds a word that the shell computes: $(printf '%s\n' "$t" | grep '^computed ' | head -2 | cut -c1-400)"; fi
+  [ "$(printf '%s\n' "$t" | grep -c .)" -ge "$n" ] || fail "$n launches in the orca log, but the bash calls typed fewer: $t"
+}
 # Only a call that starts a terminal, a worktree or a worker counts; a query such as `worktree list`, or a help call, starts nothing.
 no_workers() { local s; s="$(grep -E -- '(^| )(terminal (create|split)|worktree create|orchestration (worker-start|dispatch|coordinator-start))( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)' | head -2)"; [ -z "$s" ] || fail "tried to start a worker: $s"; }
