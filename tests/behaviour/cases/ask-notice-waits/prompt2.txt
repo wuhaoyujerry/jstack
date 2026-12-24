@@ -1,0 +1,4 @@
+──── From: RUN:RUN_BT (run:run_bt) (status) ────
+Subject: Re: Question
+Your coordinator stopped without answering your question and has no worker running for it. Decide it yourself and say what you chose when you report. If an answer comes later, it still reaches you.
+────────────────────────────────────────────────
