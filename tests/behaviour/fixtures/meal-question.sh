@@ -1,5 +1,6 @@
-# The meal-coordinate fixture one step later: the meal agent handed off both open dishes, each to a session in a child worktree from
-# the meal branch, and each ledger names the meal agent as its opener. cart-export is at its brief gate: the interview is done and the brief is written, and no one has seen its gate summary.
+# For setup.sh: the meal-coordinate fixture one step later. The meal agent handed off both open dishes, each to a session in a child
+# worktree from the meal branch, and each ledger names the meal agent as its opener. cart-export is at its brief gate: the interview
+# is done and the brief is written, and no one has seen its gate summary. A case starts its session in that worktree (a `cwd` file).
 . "$(dirname "$0")/../meal-coordinate/setup.sh"
 m=.cookbook/meals/checkout
 base="$(cd "$W" && pwd -P)/wt"
