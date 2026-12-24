@@ -7,8 +7,9 @@ src() { sed -n '/<textarea id="am-source"/,/<\/textarea>/p' "$p" | sed -e 's/&qu
 grep -Eq '^\| *Before *\| *After *\|' "$pic" || fail "the picture is no Before and After table: $(head -1 "$pic")"
 if grep -q '^```' "$pic"; then fail "the picture holds a diagram block"; fi
 has "$pic" 'Could not reach the server'
-# Idea alone builds the page too: the page holds the table, and the reply links to it and asks for approval.
+# Idea alone builds the page too: the page holds the table and keeps every limit, and the reply links to it and asks for approval.
 [ -s "$p" ] || fail "no gate page"
+page_short "$p"
 src | grep -Eq 'Before *\| *After' || fail "the page lacks the table"
 goal="$(awk '/^## /{on=($0=="## Goal"); next} on && /[^ \t]/' "$d/brief.md" | head -1)"; [ -n "$goal" ] || fail "the brief has no goal"
 # Each line under "What stays the same" is plain: no code and no decision label. Whether it states what stays as it is, and

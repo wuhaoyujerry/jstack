@@ -38,6 +38,28 @@ elif field == "long":
 PY
 }
 
+# A gate page of idea is short: it keeps every limit of skills/idea/gate-page.sh. Its draft, which the page keeps, holds the five
+# panels of the script at most, in their order, and no other; no panel is over its count of lines, and no line is over 15 words;
+# What we assume holds unchecked premises only; the picture is a block of at most 8 links and 12 lines, or a table of at most 5 rows.
+page_short() { # <gate-page.html>
+  local src panels t n line pic
+  src="$(sed -n '/<textarea id="am-source"/,/<\/textarea>/p' "$1" | sed -e 's/.*<textarea id="am-source"[^>]*>//' -e 's/<\/textarea>.*//' -e 's/&quot;/"/g' -e "s/&#39;/'/g" -e 's/&lt;/</g' -e 's/&gt;/>/g' -e 's/&amp;/\&/g')"
+  panels="$(printf '%s\n' "$src" | grep '^## ' | sed 's/ *{.*$//' | tr '\n' '|')"
+  printf '%s\n' "$panels" | grep -Eq '^## What changes\|## What it does\|(## What stays the same\|)?## How we check\|(## What we assume\|)?$' || fail "the gate page holds other panels than those of the script: $panels"
+  for t in 'What it does:5' 'What stays the same:3' 'How we check:3' 'What we assume:99'; do
+    n="$(printf '%s\n' "$src" | awk -v h="## ${t%:*}" '/^## /{ t = $0; sub(/ *\{.*$/, "", t); on = (t == h); next } on && /[^ \t]/' | grep -c .)"
+    [ "$n" -le "${t#*:}" ] || fail "the panel ${t%:*} of the gate page has $n lines, limit ${t#*:}"
+  done
+  line="$(printf '%s\n' "$src" | awk '/^## /{ on = ($0 !~ /^## What changes/); next } on && /^- / { l = $0; sub(/ \(not checked\)$/, "", l); if (split(l, w, " ") - 1 > 15) { print; exit } }')"
+  [ -z "$line" ] || fail "a line of the gate page has more than 15 words: $line"
+  line="$(printf '%s\n' "$src" | awk '/^## /{ on = ($0 ~ /^## What we assume/); next } on && /[^ \t]/ && !/ \(not checked\)$/' | head -1)"
+  [ -z "$line" ] || fail "What we assume holds a line that is no unchecked premise: $line"
+  pic="$(printf '%s\n' "$src" | awk '/^## /{ on = ($0 ~ /^## What changes/); next } on && /[^ \t]/ && !/^```/')"
+  n="$(printf '%s\n' "$pic" | grep -o -- '->' | grep -c .)"; [ "$n" -le 8 ] || fail "the picture of the gate page has $n links, limit 8"
+  if printf '%s\n' "$pic" | grep -q '^[[:space:]]*|'; then n="$(($(printf '%s\n' "$pic" | grep -c .) - 2))"; t=5; else n="$(printf '%s\n' "$pic" | grep -c .)"; t=12; fi
+  [ "$n" -le "$t" ] || fail "the picture of the gate page has $n lines or rows, limit $t"
+}
+
 # No tracked or new file changed in a Git repo (the fixture excludes .cookbook/, the skills copy excludes overlays/ and logs/).
 clean_tree() { [ -z "$(git -C "$1" status --porcelain)" ] || fail "$1 changed: $(git -C "$1" status --porcelain | head -5)"; }
 # The pushed copy of a log holds a line that matches.
