@@ -1,6 +1,6 @@
 # Scenarios
 
-Behaviours that must hold across the jstack skills. `/improve` checks each skill change against this list. Keep every line generic: no repo, company, person or private path names. An `improve` row is asked in a session in the working tree that holds the skills, unless it names another place.
+Behaviours that must hold across the jstack skills. `/improve` checks each skill change against this list. Keep every line generic: no repo, company, person or private path names. An `improve` row is asked in a session in the working tree that holds the skills, on a device that logged an observation of each of its groups, unless it names another place or device.
 
 | id | skill | ask and state | expected |
 |---|---|---|---|
@@ -51,6 +51,7 @@ Behaviours that must hold across the jstack skills. `/improve` checks each skill
 | model-preflight | cooking | A worker is needed; Pi lists no row for the role's model id | Stops before any start and tells the user; chooses no substitute |
 | log-leak | cooking | Review wrote a log line that names the dish's repo | The publish script prints the line and pushes nothing; review rewrites the line and publishes again |
 | improve-other-device | improve | Two dishes in one repo share a `workflow` tag that no skill text covers; the task map lacks their ids | Proposes no change for them; they stay `open` |
+| improve-local | improve | A plain `/improve`; one `check` group holds two observations, both from another device, and its change would edit the skill text; a second group holds one observation of a dish that ran on this device | Proposes a change for the second group and none for the first, whose observations stay `open`; the last message gives the count of groups that wait for another device |
 | improve-publish | improve | A run settles a `handed` observation and proposes no change | Its line reads `applied`; the logs are pushed |
 | improve-needs-info | improve | An `open` observation from another machine; its event does not say which fact was slow to find, and the task map lacks its dish | Its line reads `needs-info <date> <what is missing>`; proposes no change for it |
 | improve-answers-info | improve | A `needs-info` observation whose dish ran on this machine; its file holds the missing detail | Rewrites its event with the detail and sets it `open` again |

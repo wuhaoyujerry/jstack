@@ -16,7 +16,7 @@ The Git working tree that holds this skill's real directory is its **home**; eve
 
 If the ask reports the outcome of a dish, first record it by step 5 of `../cooking/phases/review.md`. If the ask reports a problem from a run outside a cooking dish, such as a standalone idea or research run, first append it to `review-log.md` as one observation in the format of `../cooking/phases/review.md`: `-` for an unknown repo id or dish id, and the user's words as its file.
 
-Every device pushes its lines to the logs, so a line names its repo and dish by id, a file of the dish by its path in the dish folder, any other file by its path in its repo, and a page of the project's ai-memory as `memory:<page>`. The **task map**, `overlays/tasks.txt` in the data folder, has one line for each dish that ran on this device: `<repo id> | <dish id> | <owner/repo> | <dish folder>`. Find a line's repo and files through it; find a session file by its name under the parent of the directory of `$PI_SESSION_FILE`; read a memory page with `ai-memory read-page --path <page>`, run in the repo of its line. An id that the map lacks is from another device: you cannot read its files, and a change for that one repo waits for that device, so its observations stay `open`. Memory stays on its device too: a page that this device lacks was saved on another, so propose without it.
+Every device pushes its lines to the logs, so a line names its repo and dish by id, a file of the dish by its path in the dish folder, any other file by its path in its repo, and a page of the project's ai-memory as `memory:<page>`. The **task map**, `overlays/tasks.txt` in the data folder, has one line for each dish that ran on this device: `<repo id> | <dish id> | <owner/repo> | <dish folder>`. Find a line's repo and files through it; find a session file by its name under the parent of the directory of `$PI_SESSION_FILE`; read a memory page with `ai-memory read-page --path <page>`, run in the repo of its line. A log line is **local** when the map has its repo id and dish id, when its file is a session file on this device, or when this run appended it. Any other line is from another device, and you cannot read its files. Memory stays on its device too: a page that this device lacks was saved on another, so propose without it.
 
 ## Corrections
 
@@ -53,7 +53,7 @@ An `open` observation whose tag also has an `applied` observation from an earlie
 
 ## 3. Choose
 
-A group becomes a candidate **change** when it has the observations its category needs. Read the file of each observation when it still exists; in a session file, only the message that its event quotes.
+A group becomes a candidate **change** when it has the observations its category needs, from any device, and one of them is local. A group with no local line waits for the device of its lines and stays `open`, unless the ask names its tag, its repo or all devices. Read the file of each observation when it still exists; in a session file, only the message that its event quotes.
 
 | Category | Change | Needs |
 |---|---|---|
@@ -102,4 +102,4 @@ For each collection checked, when the user has decided its every upstream change
 
 Every run ends here, also a run with no change. Run `../cooking/logs.sh publish`: it checks the lines this run wrote for a repo name, a repo owner and a home path, then pushes the logs. On exit 1, rewrite the lines it prints and run it again. On exit 2, tell the user that the logs are not pushed.
 
-Tell the user what changed, the result of each case you ran and each candidate scenario without a case, each merge with the tags it replaced, each `drift` group, and how many observations remain `open` and how many read `needs-info`; after the Corrections section, how many corrections it logged; after step 1, also how many upstream changes remain undecided.
+Tell the user what changed, the result of each case you ran and each candidate scenario without a case, each merge with the tags it replaced, each `drift` group, and how many observations remain `open` and how many read `needs-info`; after the Corrections section, how many corrections it logged; after step 1, also how many upstream changes remain undecided. When groups wait for another device, give their count in a line of its own.
