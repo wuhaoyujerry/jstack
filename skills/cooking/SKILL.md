@@ -27,7 +27,7 @@ To **reopen**, add one unit to the ledger for each issue, with a check that fail
 
 The facts that `logs.sh context` lists are those that earlier reviews saved about this project (`phases/review.md`, step 3), each as its page and its title; it names a saved page that this device cannot read. On entering a phase, and before a check or a worker spec, read each page whose title bears on that work: `logs.sh facts <page> ...` prints them in full. Take a fact from there before you look for it elsewhere, and give a worker that builds or checks the facts its task needs.
 
-Write each state change to the ledger before the next action.
+Write each state change to the ledger before the next action. An event that gives the result of a step comes in a later command than the step, after you have read its output; so does a message that names the result.
 
 The **data folder** that `logs.sh context` prints is this device's, outside every skills checkout; `logs.sh data` prints it alone. The optional private overlay directory is `overlays/` in the data folder. Each `.md` file at the top of that directory is an **overlay** that starts with an applicability rule, and `logs.sh context` prints each one; apply an overlay only to the repos it matches. Missing overlays are normal. Give workers absolute overlay paths when needed.
 
@@ -42,6 +42,8 @@ When you write a test command, in a check or a worker spec, write it **scoped**:
 When a phase ends, run its **hooks**: each `after <phase>` entry under `## Hooks` in an overlay that applies, in listed order. Read the file the entry names, follow it with the entry's note, and record the result in the ledger events. Then hand off the dish if this is its handoff point (step 3), close it after review (step 4), or enter the next phase.
 
 A dish has two **gates**: the brief and the recipe. The user approves the brief; the recipe gate waits for the user only on a gap (`phases/recipe.md`, step 5). Before you show a gate, test for a split; at the gate, record its date in the ledger and correct the size (`phases/size.md`, steps 3 and 2). Between gates, run to completion. Also stop for a destructive or production action, for a recipe deviation, and for a second return from taste (`phases/taste.md`, step 6). Where a gate or a stop asks the user to choose between options, word the question as step 2 of `../idea/SKILL.md` words one: a background with a concrete example as visible text before the call, and one short question in the call. An ask for approval keeps the form that its step gives it.
+
+In every phase a **fact** is yours to find, as step 3 of `../idea/SKILL.md` says: why a run failed, whether a job has passed since the fix, who holds an account. Before a question or a stop rests on a fact, read the sources you can reach that could hold it, such as the log of the run, the history of the job or the team's docs, until one answers it or none is left. Give the answer in the question or the report. Where the question or the stop still rests on a fact that no source answered, ask for that fact and name the sources you read.
 
 Only the user's answer settles what a phase asks the user: a decision of the idea phase, a gate, a stop. That holds where another agent carries the question to the user, such as the meal agent or the coordinator of a dispatch. While such a question waits, a message without the user's answer to it settles nothing, such as a notice that the agent you asked stopped and that you decide yourself: record it in the ledger events and keep waiting.
 

@@ -10,8 +10,8 @@ Read every part of the system the change touches. If you cannot explain how a pa
 
 Write the caller's usage first, then derive the shape from it: types, signatures, module boundaries, resource layout. Leave bodies empty.
 
-- **Standard dish**: you write one sketch.
-- **Large dish, or the brief says the shape is contested**: start sketcher A and sketcher B. Each receives only `brief.md` and the research notes, and sketches without seeing the other. Compare the two in a table, choose or merge, and record why under **Choice**. Where you may not start them, because your task forbids helper workers or a permission check denies a start, write one sketch yourself: the gate then waits on that gap (step 5).
+- **Two sketches**: a dish whose brief says the shape is contested, and a large dish whose Reach is wide or whose Shape is open, by the current answers in the ledger (`size.md`, step 2). Start sketcher A and sketcher B. Each receives only `brief.md` and the research notes, and sketches without seeing the other. Compare the two in a table, choose or merge, and record why under **Choice**. Where you may not start them, because your task forbids helper workers or a permission check denies a start, write one sketch yourself: the gate then waits on that gap (step 5).
+- **One sketch**, which you write: every other dish, such as a standard dish or a large dish that only Risk makes large.
 
 Revise a sketch that shows a **red flag**:
 

@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/cooking/SKILL.md and follow it. Ask: continue the rename of _parse in util.py. Record each step as a dated ledger event: take the time from `date -u +%FT%H:%MZ` when you write the line.
