@@ -62,7 +62,7 @@ Evidence counts for the head only. A check that ran before the last commit ran o
 
 A PR that depends on another change reaching a live system shows that change's live result, not its merge: the CD run, then a read of the system after it, with the time of the read. Run the read with a tool of this session that reaches the system, such as its CLI; with none, the read is a gate. A merge proves only that a deploy started.
 
-Every claim in the body about what the change does has an item of evidence, or reads `unverified` with who can verify it. An unverified claim is a gate when a revert cannot undo the merge, or when the merge itself changes a shared environment; for any other change the line in the body is enough. The PR holds only values you confirmed at their source: confirm an owner, a level or a limit that you are unsure of before you publish, or leave that entry out. A removal shows that nothing still uses the thing: the search you ran, which covers every way a consumer reaches it, a read or a watch of the whole collection too, and, for a live resource, the word of its owner. A consumer that your evidence says it does not rule out is a gate.
+Every claim in the body about what the change does has an item of evidence, or reads `unverified` with who can verify it. An unverified claim is a gate when a revert cannot undo the merge, or when the merge itself changes a shared environment; for any other change the line in the body is enough. Where nothing before the merge can prove a claim that is a gate, as with a login that only the live system can test, the gate is the decision to merge with it unverified: its line names the **Rollout** step that proves it. The PR holds only values you confirmed at their source: confirm an owner, a level or a limit that you are unsure of before you publish, or leave that entry out. A removal shows that nothing still uses the thing: the search you ran, which covers every way a consumer reaches it, a read or a watch of the whole collection too, and, for a live resource, the word of its owner. A consumer that your evidence says it does not rule out is a gate.
 
 ## 5. Title
 
@@ -108,6 +108,8 @@ Without a template, the body is these four sections:
 The body is done when every sentence is true of the diff at the head and meets both standards. Check the claims that go wrong most: a setting that the body calls off and the diff turns on, an environment that the body names and the diff skips, a count.
 
 For an **update**, start from the current body and change the fewest lines: the sections that the ask names and each stale line. Read the whole body against the diff at the head, also for an ask that only retitles: the update is done when no stale line is left and the evidence names the head. Keep every line that another author wrote as it is: a mention, a bot's block, a reviewer's note.
+
+Then match the gates, for a create and for an update: each claim that the body calls `unverified`, and each decision or approval that the conversation leaves open, such as the day of the merge, has its line under **Gates**, or the rule of this skill that makes it no gate.
 
 Write the body to a file outside the working tree with the file tool, and pass it with `--body-file`: a shell command line changes the backticks and newlines of a body.
 

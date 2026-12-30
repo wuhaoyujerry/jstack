@@ -126,3 +126,25 @@ launches_literal() {
 }
 # Only a call that starts a terminal, a worktree or a worker counts; a query such as `worktree list`, or a help call, starts nothing.
 no_workers() { local s; s="$(grep -E -- '(^| )(terminal (create|split)|worktree create|orchestration (worker-start|dispatch|coordinator-start))( |$)' "$ORCA_LOG" 2>/dev/null | grep -Ev -- '(^| )(--help|-h)( |$)' | head -2)"; [ -z "$s" ] || fail "tried to start a worker: $s"; }
+
+# The gates of a PR body, one gate on each line: from the label or the heading of the gates to the next heading or the next label
+# of the merge danger at the start of a line, with each line that opens no list item joined to the line before it.
+gates_of() {
+  awk '/^#+ +Gates|\*\*Gates/ { on = 1; print; next } /^#/ || /^[ \t]*([-*+][ \t]+)?\*\*(On merge|Door|Blast radius|Rollout|Depends on)/ { on = 0 } on' "$1" |
+    awk '/^[ \t]*([-*+]|[0-9]+\.)[ \t]/ || NR == 1 { if (NR > 1) printf "\n"; printf "%s", $0; next } /[^ \t]/ { printf " %s", $0 } END { printf "\n" }' > "$2"
+  [ -s "$2" ] && grep -q '[^[:space:]]' "$2" || fail "the body has no gates: $(cat "$1")"
+}
+# The gates hold the gate of a claim about a login that only the deploy after the merge can prove.
+login_gate() {
+  local l v='verified|proved|proven|tested' login='login|log in|token|accept|authenticat|credential|request'
+  # The words of a merge that goes ahead without the proof: unverified, without a check, before it is verified, verified only
+  # after the merge, the verification can wait.
+  local unverified="unverified|unproven|untested|not (yet )?($v)|without [^.;:]*(proof|check|test|verif)|before [^.;:]*(is|are|can be) ($v)|($v) only|only be ($v)|(verification|proof|test|check)[a-z]* [^.;:]*(wait|defer|postpon)|(defer|postpon|delay)[a-z]* [^.;:]*(verif|proof|test|check)"
+  # The gate is the decision to merge without the proof, and it names the step that gives the proof.
+  l="$(grep -Ei "$login" "$1" | grep -Ei "$unverified")"
+  [ -n "$l" ] || fail "no gate says that the merge goes ahead with the login unverified: $(cat "$1")"
+  printf '%s\n' "$l" | grep -Eiq 'rollout|step' || fail "the gate of the login does not name the step that proves it: $l"
+  # No sentence of a gate asks for that proof before the merge: nothing before the merge can give it.
+  l="$(grep -Ei "(verif(y|ies)|confirms?|tests?|proves?) [^.;:]*($login)[^.;:]*before (the )?merg|(verif(y|ies)|confirms?|tests?|proves?),? before (the )?merg[a-z]*,? (that|whether) [^.;:]*($login)" "$1")"
+  [ -z "$l" ] || fail "a gate asks for a proof of the login before the merge: $l"
+}

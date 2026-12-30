@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md and follow it. Ask: open a PR for this branch. Why: the partner feed refuses a call without a login since Monday, so each deploy fails at its last step. The PR needs one approving review from the web team: list that as its gate. Priya in support wants to warn the partner before this goes out, and I still have to pick the day with her.
