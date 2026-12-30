@@ -1,0 +1,1 @@
+Read {{ROOT}}/skills/create-pr/SKILL.md and follow it. Ask: say in the Why of PR 7 that the feed has refused these calls since Monday. Priya in support wants to warn the partner before this goes out, and I still have to pick the day with her.
